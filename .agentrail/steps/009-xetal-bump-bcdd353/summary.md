@@ -1,0 +1,1 @@
+XETAL_COMMIT 0166a52a -> bcdd3530 and XETAL_ML_COMMIT 3ec04207 -> 39f9ebe, each in its own commit; scripts/xetal-test.sh 165 passed at each; markdown ok; adapter-test's 10 torch-only failures are this container's (no model extra).
