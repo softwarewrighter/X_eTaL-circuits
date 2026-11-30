@@ -1,6 +1,6 @@
 number = 7
 slug = "faithfulness"
-status = "in-progress"
+status = "completed"
 description = """
 Faithfulness, completeness and minimality, test-first.
 
@@ -8,5 +8,6 @@ Faithfulness, completeness and minimality, test-first.
 role = "production"
 context_files = []
 created_at = "2026-11-24T19:40:39"
+completed_at = "2026-11-30T10:28:27"
 task_type = "xetal"
-commits = []
+commits = ["a6e1730bc518d71e008efe97b83230fc1b2e47b4"]

@@ -1,0 +1,11 @@
+{
+  "task_type": "xetal",
+  "state": {
+    "number": 7,
+    "step": "faithfulness"
+  },
+  "action": "probe of seeds 0-4 before fixing the rules (and saying so in D24); model tests against ablate and pathpatch hooks; numpy reference tests for the X_eTaL library; fixture rerun byte-identical; Chrome review of the page",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-11-30T10:28:27"
+}
