@@ -100,6 +100,18 @@ def _edgepatch_parser(sub) -> None:
     p.add_argument("--device", default="cpu")
 
 
+def _faithful_parser(sub) -> None:
+    p = sub.add_parser("faithful", help="the metric with only a circuit (or other subgraphs) kept")
+    p.add_argument("--experiment", required=True, help="an experiments/*.toml file")
+    p.add_argument("--circuit", required=True, help="an experiments/circuits/*.toml file")
+    p.add_argument("--also", default="", help="heads outside the circuit to try with it: 3.7,4.7")
+    p.add_argument(
+        "--seeds", default="finding", help="finding, heldout, or a comma list (default finding)"
+    )
+    p.add_argument("--out", required=True, help="new directory: one run per seed, seed-N")
+    p.add_argument("--device", default="cpu")
+
+
 def seeds_of(exp, text: str) -> tuple[int, ...]:
     """The seeds named on the command line: finding, heldout or a comma list."""
     named = {"finding": exp.finding_seeds, "heldout": exp.heldout_seeds}
@@ -122,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     _attribute_parser(sub)
     _choose_parser(sub)
     _edgepatch_parser(sub)
+    _faithful_parser(sub)
     return parser
 
 
@@ -236,6 +249,24 @@ def run_edgepatch(args) -> int:
     return 0
 
 
+def run_faithful(args) -> int:
+    from pathlib import Path
+
+    from circuits_adapter import ablate, edges, experiment, faithful, model, subgraph
+
+    exp = experiment.load(args.experiment)
+    n_layers, n_heads = edges.SHAPE[exp.model]
+    c = subgraph.circuit(args.circuit, n_layers, n_heads)
+    also = subgraph.heads(args.also, n_layers, n_heads)
+    named = subgraph.named(c, n_layers, n_heads, also)
+    m = model.load(exp.model, exp.revision, args.device)
+    means = ablate.twin_means(m, exp)
+    for seed in seeds_of(exp, args.seeds):
+        out = Path(args.out) / f"seed-{seed}"
+        print(faithful.write(out, m, exp, seed, means, args.circuit, named, also))
+    return 0
+
+
 COMMANDS = {
     "capture": run_capture,
     "baseline": run_baseline,
@@ -246,6 +277,7 @@ COMMANDS = {
     "attribute": run_attribute,
     "choose": run_choose,
     "edgepatch": run_edgepatch,
+    "faithful": run_faithful,
 }
 
 

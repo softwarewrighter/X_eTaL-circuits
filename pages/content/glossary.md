@@ -49,6 +49,13 @@ patterns only; dashed), *tested* (beats its random controls on the
 prompts used to find it; solid), *confirmed* (passes again on held-out
 prompts; thick).
 
+## Faithfulness
+
+How much of a behavior a circuit keeps on its own: the model is run
+with everything outside the circuit mean-ablated, and its logit
+difference is compared with the whole model's. A faithful circuit
+keeps most of it; a complete one leaves little when it is removed.
+
 ## Held-out seeds
 
 Prompts (made from random seeds) kept aside until the end. Heads and
@@ -99,6 +106,12 @@ output records which word that was. GPT-2 Small's clearest is 4.11.
 The running notepad each word carries up the model: every head and MLP
 reads it and adds its output to it, and the top layer turns it into
 the next-word guess.
+
+## Subgraph
+
+Part of the model's graph: some heads and some edges among them.
+Everything outside it is mean-ablated, so it alone carries what the
+prompt adds. A circuit is a subgraph claimed to do one job.
 
 ## Twin
 

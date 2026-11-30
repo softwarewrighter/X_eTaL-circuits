@@ -218,7 +218,11 @@ edge-effects (D22: edgepatch with controls on the finding seeds,
 xetal/EdgeEffects verdicts, two-sided, edges into a gap not positive on
 every seed not judged; 186 of 400 pass; the Edges page);
 heldout-edges (D23: 181 of 186 confirmed; the circuit file's 22 edges
-between its heads, all confirmed, checked against the runs; map thick).
+between its heads, all confirmed, checked against the runs; map thick);
+faithfulness (D24: the circuit keeps 13% / 9% held-out of the logit
+difference, random subgraphs of its size under 2%; its heads with every
+path 24% / 17%, with the ten heads outside it that feed it 52%; the
+model without it 21% / 20%: real, not faithful nor complete).
 
 ## Saga 4 -- icl-behavior
 

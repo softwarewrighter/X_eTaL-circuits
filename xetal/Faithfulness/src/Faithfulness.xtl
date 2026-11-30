@@ -1,0 +1,326 @@
+## Faithfulness: how much of the model's behavior a circuit alone keeps,
+## read from the adapter's faithful runs (one per seed; docs/design.md,
+## D24). Each run holds the clean prompt's mean logit difference with
+## only a subgraph of the model kept: every head outside it mean-ablated,
+## and every path between its heads that is not one of its edges carrying
+## the sender's mean to that input only. The embeddings and MLPs are
+## always kept.
+##
+## A subgraph's faithfulness on a seed is the logit difference it keeps
+## above the empty model's (every head mean-ablated), in percent of the
+## whole model's above the empty model's; the mean over the seeds is
+## reported. The subgraphs, by name:
+##
+##   model, none                   every head, no head
+##   circuit                       the circuit file's heads and edges
+##   circuit heads                 its heads, every path among them
+##   circuit heads +outside        with the heads outside it that feed
+##                                 it (the run's `outside`), every path
+##   model -circuit                every head but the circuit's
+##   circuit -H, model -H          without head H
+##   circuit -edge E               the circuit without edge E
+##   random i, random heads i      random heads, as many as the
+##                                 circuit's, with as many edges into
+##                                 each input kind among them, or every
+##                                 path among them
+##
+## The verdicts: the circuit beats every random subgraph (and its heads
+## every random head set); it is faithful when it keeps at least `bar`
+## percent; complete when the model without it keeps at most 100 - `bar`.
+## A head or edge is needed in the circuit when removing it changes what
+## the circuit keeps by at least `floor` percent of that, either way.
+##
+## A set of runs is named by one text: the seed directories' absolute
+## paths, separated by spaces (scripts/faithfulness.sh makes it).
+##
+## Import it with an alias of your choice: "fa:" u_se< "Faithfulness".
+
+"ef:" u_se< "Effects"
+"hm:" u_se< "Heatmap"
+
+bar := 80.0
+floor := 5.0
+
+### Runs
+
+## `D c_hecked`: D when its runs measure the same subgraphs, else an
+## error.
+h:c_hecked := { D ->
+  R := ef:r_uns D
+  N := (d_isclose f_irst R) ef:k_ey "subgraphs"
+  0 < '+ r_/ m_ix '{ d -> n_ot N m_atch (d_isclose d) ef:k_ey "subgraphs" } m_ap R ? "faithfulness" []S_IGNAL "the runs are of different subgraphs"
+  D
+}
+
+## `n_ames D`: the subgraphs of the runs D, by name (boxed), in the
+## runs' order.
+l:n_ames := { D -> (d_isclose f_irst ef:r_uns h:c_hecked D) ef:k_ey "subgraphs" }
+
+## The position (from 1) of subgraph n among the names N.
+h:a_t := { (N, n) ->
+  i := N i_ndexOf e_nclose n
+  i > t_ally N ? "faithfulness" []S_IGNAL "the runs have no subgraph " c_at n
+  i
+}
+
+## One seed's logit differences as percents of the model's above none's.
+h:p_ercents := { (N, v) ->
+  z := (h:a_t (N, "none")) s_elect v
+  (100.0 * v - z) / ((h:a_t (N, "model")) s_elect v) - z
+}
+
+## `k_ept D`: seed x subgraph, the percent each subgraph keeps.
+l:k_ept := { D ->
+  N := l:n_ames D
+  m_ix '{ d -> h:p_ercents (N, (d_isclose d) ef:r_ead "subgraph_ld") } m_ap ef:r_uns D
+}
+
+## `f_aithful D`: each subgraph's percent, the mean over the seeds.
+l:f_aithful := { D -> ef:m_ean l:k_ept D }
+
+## `D o_f "name"`: the mean percent subgraph `name` keeps.
+l:o_f := { D n -> (h:a_t ((l:n_ames D), n)) s_elect l:f_aithful D }
+
+### Parts
+
+## Whether text t begins with p.
+h:b_egins := { (t, p) ->
+  (t_ally t) < t_ally p ? 0
+  ((t_ally p) t_ake t) m_atch p
+}
+
+## The names in N that begin with p, without p (boxed), in order.
+h:a_fter := { (N, p) ->
+  k := m_ix '{ n -> h:b_egins ((d_isclose n), p) } m_ap N
+  '{ n -> (t_ally p) d_rop d_isclose n } m_ap k r_eplicate N
+}
+
+## `h_eads D`: the circuit's heads (boxed), in the circuit file's order.
+l:h_eads := { D ->
+  N := l:n_ames D
+  k := m_ix '{ n -> n_ot h:b_egins ((d_isclose n), "circuit -edge ") } m_ap N
+  h:a_fter ((k r_eplicate N), "circuit -")
+}
+
+## `e_dges D`: the circuit's edges (boxed), "sender receiver.input".
+l:e_dges := { D -> h:a_fter ((l:n_ames D), "circuit -edge ") }
+
+## The mean percents of the names p c_at each part.
+h:p_arts := { (D, p, P) ->
+  F := l:f_aithful D
+  N := l:n_ames D
+  m_ix '{ x -> (h:a_t (N, p c_at d_isclose x)) s_elect F } m_ap P
+}
+
+## `s_hares D`: each circuit head's share of what the circuit keeps: the
+## percent of the circuit's faithfulness lost without it.
+l:s_hares := { D ->
+  c := D l:o_f "circuit"
+  (100.0 * c - h:p_arts (D, "circuit -", l:h_eads D)) / c
+}
+
+## `e_dgeShares D`: each circuit edge's share, as s_hares.
+l:e_dgeShares := { D ->
+  c := D l:o_f "circuit"
+  (100.0 * c - h:p_arts (D, "circuit -edge ", l:e_dges D)) / c
+}
+
+## `d_rops D`: each circuit head's drop when removed from the model, in
+## percent of the model's.
+l:d_rops := { D -> 100.0 - h:p_arts (D, "model -", l:h_eads D) }
+
+## The mean percents of the random subgraphs whose names begin with p
+## and continue with a number.
+h:r_andom := { (D, p) ->
+  N := h:a_fter ((l:n_ames D), p)
+  k := m_ix '{ n -> (f_irst d_isclose n) m_ember? "0123456789" } m_ap N
+  h:p_arts (D, p, k r_eplicate N)
+}
+
+## `r_andoms D`: the random subgraphs' mean percents.
+l:r_andoms := { D -> h:r_andom (D, "random ") }
+
+## `r_andomHeads D`: the random head sets' mean percents.
+l:r_andomHeads := { D -> h:r_andom (D, "random heads ") }
+
+## `v_erdicts D`: 1 or 0 for: the circuit beats every random subgraph;
+## its heads beat every random head set; it is faithful; it is complete.
+l:v_erdicts := { D ->
+  a := (D l:o_f "circuit") > 'm_ax r_/ l:r_andoms D
+  b := (D l:o_f "circuit heads") > 'm_ax r_/ l:r_andomHeads D
+  c := (D l:o_f "circuit") >= bar
+  d := (D l:o_f "model -circuit") <= 100.0 - bar
+  a c_at b c_at c c_at d
+}
+
+## `n_eeded S`: 1 where a share is at least `floor` in size.
+l:n_eeded := { S -> (a_bs S) >= floor }
+
+### Held-out seeds and the report
+
+## The seeds of a set of runs, in their order.
+h:s_eeds := { D -> f_loor r_avel m_ix '{ d -> n_umbers d_isclose f_irst (d_isclose d) ef:k_ey "seed" } m_ap ef:r_uns D }
+
+## `p_aired (D, H)`: D when the held-out runs H measure the same
+## subgraphs on other seeds, else an error.
+l:p_aired := { (D, H) ->
+  0 < '+ r_/ (h:s_eeds H) m_ember? h:s_eeds D ? "faithfulness" []S_IGNAL "the held-out runs share a seed with the finding runs"
+  n_ot (l:n_ames D) m_atch l:n_ames H ? "faithfulness" []S_IGNAL "the held-out runs are of other subgraphs than the finding runs"
+  D
+}
+
+## x rounded to a tenth, in percent.
+## >> "fa:" u_se< "Faithfulness"
+## >> fa:p_ct 12.46
+## 12.5%
+## >> fa:p_ct 0.0 - 0.96
+## -1.0%
+l:p_ct := { x ->
+  k := f_loor 0.5 + 10.0 * a_bs x
+  s := (f_ormat k d_iv 10) c_at "." c_at (f_ormat k m_od 10) c_at "%"
+  (x < 0.0) * k > 0 ? "-" c_at s
+  s
+}
+
+## A finding and a held-out percent, as text.
+h:b_oth := { (x, y) -> (l:p_ct x) c_at " finding, " c_at (l:p_ct y) c_at " held-out" }
+
+## yes or no.
+h:y_es := { v ->
+  v ? "yes"
+  "no"
+}
+
+## One line of the table: a subgraph's name, its size and both percents.
+h:r_ow := { (D, H, n, size) -> n c_at " (" c_at size c_at "): " c_at (h:b_oth ((D l:o_f n), H l:o_f n)) c_at "\n" }
+
+## The line of the circuit's heads with the heads outside it, if any.
+h:o_utside := { (D, H) ->
+  o := t_ally (d_isclose f_irst ef:r_uns D) ef:k_ey "outside"
+  o = 0 ? ""
+  h:r_ow (D, H, "circuit heads +outside", (f_ormat o + t_ally l:h_eads D) c_at " heads, every path")
+}
+
+## A best-of-random line.
+h:b_est := { (R, S, what) -> "best of " c_at (f_ormat t_ally R) c_at " " c_at what c_at ": " c_at (h:b_oth (('m_ax r_/ R), 'm_ax r_/ S)) c_at "\n" }
+
+## The faithfulness table, a line per subgraph.
+h:t_able := { (D, H) ->
+  h := (f_ormat t_ally l:h_eads D) c_at " heads"
+  he := h c_at ", " c_at (f_ormat t_ally l:e_dges D) c_at " edges"
+  a := (h:r_ow (D, H, "model", "every head")) c_at h:o_utside (D, H)
+  b := (h:r_ow (D, H, "circuit heads", h c_at ", every path")) c_at h:r_ow (D, H, "circuit", he)
+  c := h:b_est ((l:r_andomHeads D), (l:r_andomHeads H), "random head sets (" c_at h c_at ", every path)")
+  d := h:b_est ((l:r_andoms D), (l:r_andoms H), "random subgraphs (" c_at he c_at ")")
+  a c_at b c_at c c_at d c_at h:r_ow (D, H, "model -circuit", "the other heads")
+}
+
+## A verdict on both sets of seeds, in words.
+h:s_aid := { (what, i, V, W) -> what c_at ": " c_at (h:y_es i s_elect V) c_at " finding, " c_at (h:y_es i s_elect W) c_at " held-out\n" }
+
+## The verdicts, a line each.
+h:j_udged := { (D, H) ->
+  V := l:v_erdicts D
+  W := l:v_erdicts H
+  b := f_ormat f_loor bar
+  r := f_ormat f_loor 100.0 - bar
+  a := (h:s_aid ("the circuit beats every random subgraph", 1, V, W)) c_at h:s_aid ("its heads beat every random head set", 2, V, W)
+  a c_at (h:s_aid ("faithful (keeps at least " c_at b c_at "%)", 3, V, W)) c_at h:s_aid ("complete (the model without it keeps at most " c_at r c_at "%)", 4, V, W)
+}
+
+## Whether a part is needed on both sets of seeds, in words.
+h:n_eed := { (x, y) ->
+  a := l:n_eeded x
+  b := l:n_eeded y
+  a * b ? "needed"
+  a ? "needed on the finding seeds only"
+  b ? "needed on the held-out seeds only"
+  "not needed"
+}
+
+## A part's line: its name, its share on both sets of seeds, whether
+## it is needed, and an extra text.
+h:p_art := { (n, x, y, more) -> n c_at ": " c_at (h:n_eed (x, y)) c_at ", " c_at (h:b_oth (x, y)) c_at more c_at "\n" }
+
+## The heads' lines, the largest share first.
+h:h_eadLines := { (D, H) ->
+  P := l:h_eads D
+  S := l:s_hares D
+  T := l:s_hares H
+  A := l:d_rops D
+  B := l:d_rops H
+  o := g_rade 0.0 - a_bs S
+  line := '{ i ->
+    j := i s_elect o
+    h:p_art ((d_isclose j s_elect P), (j s_elect S), (j s_elect T), " (the model without it loses " c_at (h:b_oth ((j s_elect A), j s_elect B)) c_at ")")
+  } m_ap r_ange t_ally P
+  d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ line
+}
+
+## The edges' lines, the largest share first.
+h:e_dgeLines := { (D, H) ->
+  P := l:e_dges D
+  S := l:e_dgeShares D
+  T := l:e_dgeShares H
+  o := g_rade 0.0 - a_bs S
+  line := '{ i ->
+    j := i s_elect o
+    h:p_art ((d_isclose j s_elect P), (j s_elect S), (j s_elect T), "")
+  } m_ap r_ange t_ally P
+  d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ line
+}
+
+## `r_eport (D, H)`: the faithfulness of the circuit and the other
+## subgraphs on the finding runs D and the held-out runs H, the
+## verdicts, then each head's and edge's share of what the circuit
+## keeps.
+l:r_eport := { (D, H) ->
+  l:p_aired (D, H)
+  model := d_isclose f_irst (d_isclose f_irst ef:r_uns D) ef:k_ey "model"
+  intro := "faithfulness on " c_at model c_at ", " c_at (f_ormat t_ally ef:r_uns D) c_at " finding and " c_at (f_ormat t_ally ef:r_uns H) c_at " held-out seeds: the logit difference each subgraph keeps, in percent of the whole model's, both above the empty model's (every head mean-ablated).\n\n"
+  needs := "\nminimality: each part's share of what the circuit keeps (the percent lost without it); needed when at least " c_at (f_ormat f_loor floor) c_at "% in size.\n\nheads:\n"
+  intro c_at (h:t_able (D, H)) c_at "\n" c_at (h:j_udged (D, H)) c_at needs c_at (h:h_eadLines (D, H)) c_at "\nedges:\n" c_at h:e_dgeLines (D, H)
+}
+
+### Pictures
+
+## The grid's cells: percents rounded and capped at 100 in size.
+h:c_ells := { M -> 100 m_in (0 - 100) m_ax f_loor 0.5 + M }
+
+## The finding and held-out values of each row, as a row x 2 grid.
+h:t_wo := { (x, y) -> ((t_ally x) c_at 2) r_eshape r_avel m_ix '{ i -> (i s_elect x) c_at i s_elect y } m_ap r_ange t_ally x }
+
+## The model's name, for titles.
+h:m_odel := { D -> d_isclose f_irst (d_isclose f_irst ef:r_uns D) ef:k_ey "model" }
+
+## The subgraphs drawn in s_vgKept, by name, and their labels.
+h:k_eptNames := { D ->
+  o := t_ally (d_isclose f_irst ef:r_uns D) ef:k_ey "outside"
+  o = 0 ? "model" "circuit heads" "circuit" "model -circuit"
+  "model" "circuit heads +outside" "circuit heads" "circuit" "model -circuit"
+}
+
+## `s_vgKept (D, H)`: what the circuit and the other subgraphs keep, and
+## the best random ones, finding and held-out, as a grid.
+l:s_vgKept := { (D, H) ->
+  l:p_aired (D, H)
+  N := h:k_eptNames D
+  x := (m_ix '{ n -> D l:o_f d_isclose n } m_ap N) c_at ('m_ax r_/ l:r_andomHeads D) c_at 'm_ax r_/ l:r_andoms D
+  y := (m_ix '{ n -> H l:o_f d_isclose n } m_ap N) c_at ('m_ax r_/ l:r_andomHeads H) c_at 'm_ax r_/ l:r_andoms H
+  rows := N c_at "best random head set" "best random subgraph"
+  title := (h:m_odel D) c_at ": the logit difference each subgraph keeps"
+  note := "percent of the model's, both above every head mean-ablated; finding and held-out seeds."
+  hm:g_ridOn (3, title, note, rows, "finding" "held-out", h:c_ells h:t_wo (x, y))
+}
+
+## `s_vgParts (D, H)`: each circuit head's and edge's share of what the
+## circuit keeps, finding and held-out, as a grid; heads first.
+l:s_vgParts := { (D, H) ->
+  l:p_aired (D, H)
+  x := (l:s_hares D) c_at l:e_dgeShares D
+  y := (l:s_hares H) c_at l:e_dgeShares H
+  rows := (l:h_eads D) c_at l:e_dges D
+  title := (h:m_odel D) c_at ": each part's share of what the circuit keeps"
+  note := "percent of what the circuit keeps, lost without it (below 0: it keeps more)."
+  hm:g_ridOn (3, title, note, rows, "finding" "held-out", h:c_ells h:t_wo (x, y))
+}

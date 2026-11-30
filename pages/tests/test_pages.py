@@ -56,6 +56,7 @@ def test_the_pages_and_pictures_are_there(site):
         "effects.html",
         "eli5.html",
         "edges.html",
+        "faithfulness.html",
         "style.css",
     ):
         assert (site / name).is_file(), name
@@ -221,3 +222,15 @@ def test_the_edges_page_shows_the_verdicts_and_a_grid_per_kind(site):
         assert f'src="edges/confirmed-{kind}.svg"' in text
     want = (ROOT / "images" / "gpt2-edges" / "edges-k.svg").read_text()
     assert (site / "edges" / "edges-k.svg").read_text() == want
+
+
+def test_the_faithfulness_page_shows_the_report_and_both_grids(site):
+    text = (site / "faithfulness.html").read_text()
+    assert "faithfulness on gpt2, 10 finding and 10 held-out seeds" in text
+    assert "faithful (keeps at least 80%): no finding, no held-out" in text
+    for name in ("kept", "parts"):
+        assert f'src="faithfulness/{name}.svg"' in text
+        want = (ROOT / "images" / "gpt2-faithfulness" / f"{name}.svg").read_text()
+        assert (site / "faithfulness" / f"{name}.svg").read_text() == want
+    assert 'href="glossary.html#faithfulness"' in text
+    assert 'href="faithfulness.html"' in (site / "index.html").read_text()

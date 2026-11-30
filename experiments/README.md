@@ -162,3 +162,25 @@ direction, added to the same receiver on the same twin. Each run holds
 named in `run.toml`; about two minutes a seed on a CPU.
 `edge-verdict` (X_eTaL, `xetal/EdgeEffects`) says which pass.
 `fixtures/gpt2-induction-edges` holds the finding seeds.
+
+```bash
+just faithful --experiment experiments/induction.toml --circuit experiments/circuits/gpt2-induction.toml \
+  --also 1.0,2.2,2.9,3.0,3.3,3.7,4.7,5.6,6.6,6.7 --out runs/faithful
+just faithfulness runs/faithful runs/faithful-heldout images/gpt2-faithfulness
+```
+
+`faithful` runs the clean prompt with only a subgraph of the model kept
+(docs/design.md, D24): every head outside it writes its mean output
+(as mean ablation does), and a path between kept heads that is not one
+of its edges carries the sender's mean to that one input. The
+embeddings and MLPs are always kept. Each run (`seed-N`) holds
+`subgraph_ld`, the mean logit difference of every subgraph named in
+`run.toml`'s `subgraphs`: the model, none, the circuit, its heads with
+every path among them, those heads with the `--also` heads (`outside`),
+the model without the circuit, each circuit head and edge removed, and
+20 random subgraphs of the circuit's size (`random_heads`,
+`random_edges`), with and without their edges. About 15 seconds a seed
+on a CPU. `faithfulness` (X_eTaL, `xetal/Faithfulness`) reports what
+each keeps on the finding and held-out runs, and the verdicts.
+`fixtures/gpt2-induction-faithfulness` and
+`fixtures/gpt2-induction-heldout-faithfulness` hold both seed sets.

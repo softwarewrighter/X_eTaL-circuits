@@ -50,3 +50,14 @@ out="$root/fixtures/gpt2-induction-heldout-edges"
 rm -rf "$out"
 "$root/scripts/edgepatch.sh" --edges "$root/experiments/induction-edges.toml" \
     --attribution fixtures/gpt2-induction-attribution --seeds heldout --out "$out"
+# fixtures/gpt2-induction-faithfulness and gpt2-induction-heldout-faithfulness  the circuit and
+# other subgraphs kept, on the finding and the held-out seeds;
+# --also: the heads outside the circuit with confirmed edges into it (a test derives them)
+also="1.0,2.2,2.9,3.0,3.3,3.7,4.7,5.6,6.6,6.7"
+for set in finding heldout; do
+    out="$root/fixtures/gpt2-induction-faithfulness"
+    [ "$set" = heldout ] && out="$root/fixtures/gpt2-induction-heldout-faithfulness"
+    rm -rf "$out"
+    "$root/scripts/faithful.sh" --experiment "$root/experiments/induction.toml" \
+        --circuit experiments/circuits/gpt2-induction.toml --also "$also" --seeds "$set" --out "$out"
+done

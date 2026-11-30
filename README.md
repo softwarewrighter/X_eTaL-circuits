@@ -509,6 +509,98 @@ logits that sit at the 5% floor (10.0, 10.6, 11.10). The circuit file
 confirmed edge between its heads, with the input it enters and its
 basis, and the model map draws them thick.
 
+## How much of the behavior the circuit keeps
+
+Faithfulness asks whether the circuit is enough on its own. The clean
+prompt is run with only the circuit kept: every other head writes its
+mean output, and every path between circuit heads that is not one of
+the circuit's 22 edges carries the sender's mean to that input only
+(the embeddings and MLPs are always kept). What it keeps is its logit
+difference above the empty model's (every head mean-ablated), in
+percent of the whole model's. The same run measures other subgraphs:
+the circuit's heads with every path among them, those heads with the
+ten heads outside the circuit that have confirmed edges into it, the
+model without the circuit, each head or edge removed, and 20 random
+subgraphs of the same size, on the finding and the held-out seeds:
+
+```bash
+just faithful --experiment experiments/induction.toml --circuit experiments/circuits/gpt2-induction.toml \
+  --also 1.0,2.2,2.9,3.0,3.3,3.7,4.7,5.6,6.6,6.7 --out runs/faithful
+just faithfulness fixtures/gpt2-induction-faithfulness fixtures/gpt2-induction-heldout-faithfulness images/gpt2-faithfulness
+```
+
+```text
+faithfulness on gpt2, 10 finding and 10 held-out seeds: the logit difference each subgraph keeps, in percent of the whole model's, both above the empty model's (every head mean-ablated).
+
+model (every head): 100.0% finding, 100.0% held-out
+circuit heads +outside (22 heads, every path): 51.9% finding, 51.8% held-out
+circuit heads (12 heads, every path): 23.8% finding, 16.7% held-out
+circuit (12 heads, 22 edges): 13.2% finding, 9.4% held-out
+best of 20 random head sets (12 heads, every path): 2.4% finding, 1.5% held-out
+best of 20 random subgraphs (12 heads, 22 edges): 1.7% finding, 1.4% held-out
+model -circuit (the other heads): 20.9% finding, 19.8% held-out
+
+the circuit beats every random subgraph: yes finding, yes held-out
+its heads beat every random head set: yes finding, yes held-out
+faithful (keeps at least 80%): no finding, no held-out
+complete (the model without it keeps at most 20%): no finding, yes held-out
+
+minimality: each part's share of what the circuit keeps (the percent lost without it); needed when at least 5% in size.
+
+heads:
+4.11: needed, 63.5% finding, 69.0% held-out (the model without it loses 10.3% finding, 12.8% held-out)
+6.9: needed, 33.7% finding, 32.6% held-out (the model without it loses 5.2% finding, 4.2% held-out)
+0.1: needed, 29.9% finding, 26.8% held-out (the model without it loses 5.6% finding, 6.3% held-out)
+9.9: needed, 11.2% finding, 13.7% held-out (the model without it loses -0.8% finding, -0.7% held-out)
+5.5: needed, 10.1% finding, 8.5% held-out (the model without it loses 5.7% finding, 5.0% held-out)
+7.10: needed, 9.5% finding, 10.2% held-out (the model without it loses -1.2% finding, -1.7% held-out)
+7.2: needed, 9.0% finding, 8.4% held-out (the model without it loses 1.6% finding, 2.1% held-out)
+9.6: needed, 8.2% finding, 10.4% held-out (the model without it loses -0.2% finding, -0.3% held-out)
+10.1: needed, 7.2% finding, 9.1% held-out (the model without it loses 1.0% finding, 1.1% held-out)
+7.6: needed on the finding seeds only, 6.5% finding, 4.0% held-out (the model without it loses 9.1% finding, 8.3% held-out)
+5.1: not needed, 0.2% finding, -0.9% held-out (the model without it loses 22.8% finding, 21.3% held-out)
+8.5: not needed, 0.0% finding, -0.3% held-out (the model without it loses 8.8% finding, 7.3% held-out)
+
+edges:
+4.11 6.9.k: needed, 29.8% finding, 31.5% held-out
+4.11 7.2.k: needed, 8.3% finding, 7.8% held-out
+4.11 7.10.k: needed, 6.9% finding, 8.2% held-out
+6.9 9.9.q: not needed, 4.6% finding, 4.1% held-out
+5.5 9.9.q: not needed, 4.0% finding, 4.9% held-out
+6.9 9.6.q: not needed, 3.7% finding, 4.1% held-out
+4.11 5.5.k: not needed, 3.6% finding, 1.9% held-out
+5.5 6.9.q: not needed, -3.5% finding, -1.3% held-out
+0.1 6.9.q: not needed, 3.5% finding, 2.9% held-out
+6.9 10.1.q: not needed, 3.0% finding, 2.6% held-out
+5.1 6.9.q: not needed, -2.9% finding, -2.2% held-out
+4.11 5.1.k: not needed, 2.7% finding, 1.8% held-out
+5.5 9.6.q: not needed, 2.3% finding, 3.2% held-out
+5.1 9.6.q: not needed, 1.3% finding, 1.0% held-out
+6.9 7.6.q: not needed, 1.3% finding, 0.8% held-out
+5.5 10.1.q: not needed, 1.2% finding, 1.2% held-out
+5.1 9.9.q: not needed, 1.1% finding, 0.7% held-out
+5.5 7.6.q: not needed, 0.9% finding, 0.2% held-out
+5.1 7.10.q: not needed, 0.8% finding, 0.8% held-out
+5.1 10.1.q: not needed, 0.7% finding, 0.6% held-out
+5.1 7.6.q: not needed, 0.3% finding, 0.0% held-out
+4.11 5.1.q: not needed, 0.0% finding, -0.4% held-out
+```
+
+![What each subgraph keeps](images/gpt2-faithfulness/kept.svg)
+
+The circuit is real but not faithful: it keeps 13% of the behavior
+(9% held-out) where random subgraphs of its size keep under 2%, and
+the model without it still keeps about 20%. Most of the loss is not in
+the choice of heads but in what the circuit leaves out: its heads with
+every path among them keep 24% (17%), and adding the ten heads outside
+it that feed it keeps 52% on both seed sets. Within the circuit,
+4.11 matters most (64% of what it keeps), and its edge into 6.9's key
+carries the largest share of any edge (30%); 5.1 and 8.5, which the
+model needs (removing 5.1 from the model loses 23%), do nothing inside
+the circuit, so what they feed is outside it.
+
+![Each part's share of what the circuit keeps](images/gpt2-faithfulness/parts.svg)
+
 ## The live demo
 
 `just pages` builds the site from the committed captures into
@@ -539,6 +631,8 @@ and drawn, compared with random controls and confirmed on held-out
 seeds, and the model map draws each head's evidence. Edges between
 heads are path-patched against random controls and confirmed on
 held-out seeds; the circuit's edges carry that evidence on the map.
+The circuit alone is checked for faithfulness against random
+subgraphs: it beats them, but keeps only 13% of the behavior.
 [`docs/plan.md`](docs/plan.md).
 
 ## Documentation

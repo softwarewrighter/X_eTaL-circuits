@@ -19,6 +19,8 @@ GUIDE = (
      "beat random controls, and which hold up on held-out prompts"),
     ("edges.html", "Edges", "which head feeds which: path patching of the strongest edges "
      "against random controls"),
+    ("faithfulness.html", "Faithfulness", "whether the circuit alone keeps the behavior, "
+     "against random subgraphs of its size"),
     ("glossary.html", "Glossary", "every term these pages use"),
     ("eli5.html", "Explain it simply", "the paper and this project, explained from scratch"),
 )  # fmt: skip
@@ -52,6 +54,13 @@ random <a href="{G}control">controls</a>, first those confirmed on
 head, each cell the percent of the receiver's gap that the sender's output restores when
 it reaches that receiver alone (<a href="{G}patching">path patching</a>). Red helps,
 blue pushes away; 0 means the edge was not tested or did not pass.""",
+    "faithfulness.html": f"""How much of the <a href="{G}logit-difference">logit
+difference</a> each <a href="{G}subgraph">subgraph</a> keeps when everything outside it
+is <a href="{G}ablation">mean-ablated</a>: its <a href="{G}faithfulness">faithfulness</a>,
+in percent of the whole model's. Compare the circuit with the best of the random
+subgraphs, and the finding column with the <a href="{G}held-out-seeds">held-out</a> one.
+The second grid gives each head's and <a href="{G}edge">edge's</a> share of what the
+circuit keeps; at least 5% either way means the circuit needs it.""",
     "glossary.html": "Terms in alphabetical order; every page links here.",
     "eli5.html": "The long introduction: the paper, the project, and why looking is not proving.",
     "index.html": "",
@@ -86,7 +95,10 @@ that the interventions found and whose roles are not yet known. Which head feeds
 is tested edge by edge on the <a href="edges.html">Edges</a> page: 4.11 feeds every
 induction head's key, and the induction heads feed the queries of 7.6, 9.6, 9.9 and
 10.1, against random controls and again on held-out prompts. The circuit's
-{len(circuit["edges"])} arrows are <b>{", ".join(edges)}</b>.</p>
+{len(circuit["edges"])} arrows are <b>{", ".join(edges)}</b>. On its own the circuit
+keeps far more of the behavior than random sets of heads, but only about a
+seventh of it: the <a href="faithfulness.html">Faithfulness</a> page shows what is
+missing.</p>
 <table>
 <tr><th>Head</th><th>Role</th><th>Evidence</th><th>Basis (percent effects)</th></tr>
 {rows}</table>

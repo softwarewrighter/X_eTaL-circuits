@@ -415,6 +415,8 @@ just choose --edges F --runs DIR   # the edges to path-patch, from attribution r
 just edgepatch --edges F --attribution DIR --out runs/NAME   # chosen edges with controls (model extra)
 just edge-verdict RUNS_DIR [OUT_DIR]   # which edges beat their random controls (X_eTaL)
 just edge-confirm FINDING_DIR HELDOUT_DIR [OUT_DIR]   # tested edges checked on held-out seeds
+just faithful --experiment F --circuit C [--also H,H] --out runs/NAME   # subgraphs kept (model extra)
+just faithfulness FINDING_DIR HELDOUT_DIR [OUT_DIR]   # how much the circuit alone keeps (X_eTaL)
 just effects RUNS_DIR [OUT_DIR]   # interventions' effects per head, in X_eTaL
 just verdict ABLATION PATCH CONTROLS [OUT_DIR]   # heads that beat their random controls
 just confirm PREFIX HELDOUT_PREFIX [OUT_DIR]   # tested heads checked on held-out seeds

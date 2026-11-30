@@ -173,3 +173,30 @@ and keys, logit difference for values and the logits).
 just edge-verdict fixtures/gpt2-induction-edges images/gpt2-edges
 just edge-confirm fixtures/gpt2-induction-edges fixtures/gpt2-induction-heldout-edges images/gpt2-edges
 ```
+
+## Faithfulness
+
+How much of the model's behavior a circuit alone keeps, from the
+adapter's faithful runs (one per seed; docs/design.md, D24). `D` is
+the finding runs and `H` the held-out runs, each one text of seed
+directories' absolute paths (`scripts/faithfulness.sh` makes them).
+What a subgraph keeps is its logit difference above the empty
+model's (every head mean-ablated), in percent of the whole model's.
+
+| Function | Gives |
+| -------- | ----- |
+| `fa:n_ames D` | the subgraphs measured (`model`, `none`, `circuit`, `circuit -4.11`, `random 3`, ...); runs of different subgraphs are refused |
+| `fa:k_ept D`, `fa:f_aithful D` | seed x subgraph percents kept, and their mean over the seeds |
+| `D fa:o_f "circuit"` | one subgraph's mean percent |
+| `fa:h_eads D`, `fa:e_dges D` | the circuit's heads and edges (`"4.11 5.1.k"`), in the circuit file's order |
+| `fa:s_hares D`, `fa:e_dgeShares D` | each head's and edge's share: percent of what the circuit keeps lost without it |
+| `fa:d_rops D` | each circuit head's drop when removed from the whole model, percent of the model's |
+| `fa:r_andoms D`, `fa:r_andomHeads D` | what the random subgraphs, and the random head sets, keep |
+| `fa:v_erdicts D` | 1 or 0: beats every random subgraph; its heads beat every random head set; faithful (at least 80%); complete (the model without it at most 20%) |
+| `fa:n_eeded S` | 1 where a share is at least 5% in size |
+| `fa:r_eport (D, H)` | the report: what each subgraph keeps, the verdicts, each head's and edge's share; held-out runs sharing a seed or of other subgraphs are refused |
+| `fa:s_vgKept (D, H)`, `fa:s_vgParts (D, H)` | grids: what each subgraph keeps; each part's share (finding and held-out columns) |
+
+```bash
+just faithfulness fixtures/gpt2-induction-faithfulness fixtures/gpt2-induction-heldout-faithfulness images/gpt2-faithfulness
+```

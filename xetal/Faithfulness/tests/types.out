@@ -1,0 +1,18 @@
+l:n_ames : Char -> Box Char
+l:k_ept : Char -> Float
+l:f_aithful : Char -> Float
+l:o_f : Char -> Char -> Float
+l:h_eads : Char -> Box Char
+l:e_dges : Char -> Box Char
+l:s_hares : Char -> Float
+l:e_dgeShares : Char -> Float
+l:d_rops : Char -> Float
+l:r_andoms : Char -> Float
+l:r_andomHeads : Char -> Float
+l:v_erdicts : Truthy a => Char -> a
+l:n_eeded : Truthy a => Float -> a
+l:p_aired : (Char, Char) -> Char
+l:p_ct : Float -> Char
+l:r_eport : (Char, Char) -> Char
+l:s_vgKept : (Char, Char) -> Char
+l:s_vgParts : (Char, Char) -> Char

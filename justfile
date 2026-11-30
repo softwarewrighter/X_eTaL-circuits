@@ -102,3 +102,11 @@ edge-confirm *ARGS:
 # The edges to path-patch from attribution runs: just choose --edges F --runs DIR
 choose *ARGS:
     scripts/choose.sh {{ARGS}}
+
+# The metric with only a circuit kept, and other subgraphs: just faithful --experiment F --circuit C [--also H,H] [--seeds ...] --out runs/NAME
+faithful *ARGS:
+    scripts/faithful.sh {{ARGS}}
+
+# How much of the behavior the circuit alone keeps (X_eTaL): just faithfulness FINDING_DIR HELDOUT_DIR [OUT_DIR]
+faithfulness *ARGS:
+    scripts/faithfulness.sh {{ARGS}}

@@ -61,6 +61,7 @@ def page(title: str, meta: dict, body: str) -> str:
 <nav><a href="index.html">Introduction</a><a href="map.html">Model map</a>
 <a href="heads.html">Heads</a><a href="scores.html">Scores</a>
 <a href="effects.html">Effects</a><a href="edges.html">Edges</a>
+<a href="faithfulness.html">Faithfulness</a>
 <a href="glossary.html">Glossary</a>
 <a href="eli5.html">Explain it simply</a>
 <a href="{REPO}">Source</a></nav>
@@ -222,6 +223,20 @@ larger than every control's, in either direction.</p>
 {grids}"""
 
 
+def faithfulness_body(report: str) -> str:
+    return f"""<p>Is the circuit enough on its own? The clean prompt is run with only the
+circuit kept: every other head writes its average output, and every path between
+circuit heads that is not one of its edges carries the sender's average instead. What
+it keeps is measured against the whole model and against 20 random subgraphs of the
+same size, on the finding and the held-out seeds.</p>
+<div class="picture"><img src="faithfulness/kept.svg" alt="what each subgraph keeps"></div>
+<pre>{escape(report)}</pre>
+<h2>Each part's share</h2>
+<div class="picture"><img src="faithfulness/parts.svg" alt="each head's and edge's share of
+what the circuit keeps"></div>
+"""
+
+
 def eli5_body() -> str:
     text = (ROOT / "docs" / "eli5.md").read_text()
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
@@ -241,6 +256,10 @@ def write(
         "edges.html": (
             "GPT-2 Small: which head feeds which",
             edges_body(edges["verdict"], edges["confirm"]),
+        ),
+        "faithfulness.html": (
+            "GPT-2 Small: does the circuit suffice?",
+            faithfulness_body(edges["faithfulness"]),
         ),
         "eli5.html": ("Explain it simply", eli5_body()),
         "glossary.html": ("Glossary", intro.render("glossary.md")),

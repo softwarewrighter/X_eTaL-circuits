@@ -125,3 +125,16 @@ def test_edgepatch_arguments():
     )
     assert (args.command, args.seeds, args.attribution) == ("edgepatch", "finding", "a")
     assert cli.COMMANDS["edgepatch"] is cli.run_edgepatch
+
+
+def test_faithful_arguments():
+    args = cli.build_parser().parse_args(
+        ["faithful", "--experiment", "e.toml", "--circuit", "c.toml", "--out", "r"]
+    )
+    assert (args.command, args.seeds, args.also, args.circuit) == (
+        "faithful",
+        "finding",
+        "",
+        "c.toml",
+    )
+    assert cli.COMMANDS["faithful"] is cli.run_faithful

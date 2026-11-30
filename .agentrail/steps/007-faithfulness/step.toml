@@ -1,6 +1,6 @@
 number = 7
 slug = "faithfulness"
-status = "pending"
+status = "in-progress"
 description = """
 Faithfulness, completeness and minimality, test-first.
 
