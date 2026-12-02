@@ -3,7 +3,8 @@
 # Every value is a list of strings. Heads are named layer.head by the model's numbers, from 0.
 #
 # Each head has an evidence level (head_evidence) and its basis (head_basis);
-# each edge "a b" (a feeds b) has one (evidence). Levels:
+# each edge "a b" (a feeds b) has one (evidence), the input of b it enters
+# (edge_inputs), its sign (edge_signs) and its basis (edge_basis). Levels:
 #   observed   an attention pattern or attribution score only (dashed)
 #   tested     an intervention moves the margin beyond matched random
 #              controls, on the finding seeds (solid)
@@ -50,4 +51,13 @@ head_basis = [
     "denoising confirmed (5%, held-out 6%); mean ablation under 5%",
 ]
 edges = ["4.11 5.1", "4.11 5.5", "4.11 6.9", "4.11 7.2", "4.11 7.10"]
+edge_inputs = ["k", "k", "k", "k", "k"]
+edge_signs = ["+", "+", "+", "+", "+"]
 evidence = ["observed", "observed", "observed", "observed", "observed"]
+edge_basis = [
+    "the literature: previous-token head into the induction heads' key",
+    "the literature: previous-token head into the induction heads' key",
+    "the literature: previous-token head into the induction heads' key",
+    "the literature: previous-token head into the induction heads' key",
+    "the literature: previous-token head into the induction heads' key",
+]

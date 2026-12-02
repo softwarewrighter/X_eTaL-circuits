@@ -132,7 +132,60 @@ def test_evidence_levels_change_the_line(tmp_path):
     )
     edges = by_class(root, "edge")
     assert [e.get("stroke-dasharray") for e in edges[:3]] == ["6 4", None, None]
-    assert [e.get("stroke-width") for e in edges[:3]] == ["2", "2", "4"]
+    assert [e.get("stroke-width") for e in edges[:3]] == ["1.5", "1.5", "3"]
+
+
+def port(root: ET.Element, name: str, kind: str) -> tuple[float, float]:
+    """Where an input enters a head: its bottom, the query at a quarter of its width,
+    the key at the middle, the value at three quarters."""
+    g = next(g for g in by_class(root, "head") if g.get("id") == f"head-{name}")
+    r = g.find(f"{SVG}rect")
+    q = {"q": 1, "k": 2, "v": 3}[kind]
+    return float(r.get("x")) + float(r.get("width")) * q / 4, float(r.get("y")) + float(
+        r.get("height")
+    )
+
+
+def test_each_live_edge_ends_at_its_input_with_its_sign_and_basis():
+    import tomllib
+
+    c = tomllib.loads(LIVE.read_text())
+    root = draw(LIVE)
+    edges = by_class(root, "edge")
+    for e, kind, sign, basis in zip(
+        edges, c["edge_inputs"], c["edge_signs"], c["edge_basis"], strict=True
+    ):
+        d = e.get("d").replace("M", "").replace("Q", "").split()
+        assert tuple(map(float, d[4:6])) == port(root, e.get("data-to"), kind)
+        assert (e.get("data-input"), e.get("data-sign")) == (kind, sign)
+        assert e.get("stroke") == ("#be123c" if sign == "+" else "#0d9488")
+        assert e.get("marker-end") == ("url(#arrow)" if sign == "+" else "url(#arrow-neg)")
+        title = e.find(f"{SVG}title").text
+        assert basis in title and f"{e.get('data-from')} -> {e.get('data-to')}" in title
+    assert [e.get("data-to") for e in edges if e.get("data-sign") == "-"] == ["6.9", "6.9"]
+    two = [e for e in edges if (e.get("data-from"), e.get("data-to")) == ("4.11", "5.1")]
+    assert [e.get("d") for e in two][0] != [e.get("d") for e in two][1]
+
+
+def test_a_letter_marks_each_input_an_edge_enters():
+    import tomllib
+
+    c = tomllib.loads(LIVE.read_text())
+    root = draw(LIVE)
+    want = {(e.split()[1], k) for e, k in zip(c["edges"], c["edge_inputs"], strict=True)}
+    letters = by_class(root, "port")
+    assert len(letters) == len(want)
+    got = set()
+    for t in letters:
+        x, y = float(t.get("x")), float(t.get("y"))
+        head = next(
+            g.get("id").removeprefix("head-")
+            for g in by_class(root, "head")
+            if abs(port(root, g.get("id").removeprefix("head-"), t.text)[0] - x) < 1e-9
+            and 0 < port(root, g.get("id").removeprefix("head-"), t.text)[1] - y < 8
+        )
+        got.add((head, t.text))
+    assert got == want
 
 
 @pytest.mark.parametrize(
@@ -142,6 +195,10 @@ def test_evidence_levels_change_the_line(tmp_path):
         ('"4.11 7.10"', '"4.11 12.0"', "not captured"),
         ('"4.11 7.10"', '"4.11 7.12"', "no head"),
         ('"4.11 7.10"', '"7.10 4.11"', "later layer"),
+        ('edge_inputs = ["k", "k"', 'edge_inputs = ["k", "x"', "is not q, k or v"),
+        ('edge_signs = ["+", "+"', 'edge_signs = ["+", "0"', "is not + or -"),
+        ('edge_signs = ["+", ', "edge_signs = [", "one edge_signs per edge"),
+        ('edge_inputs = ["k", ', "edge_inputs = [", "one edge_inputs per edge"),
         ('evidence = ["observed", ', "evidence = [", "one evidence level per edge"),
         (
             'head_evidence = [\n    "confirmed",',
@@ -171,7 +228,8 @@ def test_the_map_carries_both_keys_and_says_candidates(picture):
         "unembed",
     ):
         assert words in text, words
-    assert len(by_class(picture, "key-edge")) == 3
+    assert len(by_class(picture, "key-edge")) == 4
+    assert "negative" in text and "q k v" in text
 
 
 def test_circuit_heads_are_outlined_by_their_evidence(picture, tmp_path):
@@ -227,7 +285,7 @@ def test_the_live_circuits_edges_are_drawn_with_their_evidence():
     edges = by_class(draw(LIVE), "edge")
     assert [f"{e.get('data-from')} {e.get('data-to')}" for e in edges] == c["edges"]
     assert [e.get("data-evidence") for e in edges] == c["evidence"]
-    assert {e.get("stroke-width") for e in edges} == {"4"}
+    assert {e.get("stroke-width") for e in edges} == {"3"}
 
 
 def test_same_inputs_same_bytes():

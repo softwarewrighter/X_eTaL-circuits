@@ -76,6 +76,7 @@ def page(title: str, meta: dict, body: str) -> str:
 
 def index_body(out: Path, circuit: dict) -> str:
     svg = (out / "map.svg").read_text()
+    graph = (out / "graph.svg").read_text()
     return f"""<p>GPT-2 Small in one picture: a row per layer, a cell per attention head
 colored by its scores (blue induction, orange previous token), an MLP cell
 per layer, and the circuit <b>{escape(circuit["name"][0])}</b> drawn over it,
@@ -85,6 +86,13 @@ head for its numbers; see any head's attention on the <a href="heads.html">Heads
 page. Drawn by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a>.</p>
 <div class="picture">
 {svg}</div>
+<h2 id="graph">The circuit as a graph</h2>
+<p>The same circuit without the other heads, with one panel for each input an edge
+can enter: query, key and value. Each panel has a row for every layer that holds a
+circuit head, with senders below their receivers, and a column for each head number.
+A head that no edge of the panel touches is faded. Hover an edge for its basis.</p>
+<div class="picture">
+{graph}</div>
 """
 
 

@@ -3,7 +3,9 @@
 #
 # Each head has an evidence level (head_evidence) and its basis (head_basis);
 # each edge "a b" (a feeds b) has one (evidence), the input of b it enters
-# (edge_inputs: q, k or v) and its basis (edge_basis). Levels:
+# (edge_inputs: q, k or v), its sign (edge_signs: + when the sender pushes
+# the receiver toward the behavior, - when away) and its basis (edge_basis).
+# Levels:
 #   observed   an attention pattern or attribution score only (dashed)
 #   tested     an intervention moves the margin beyond matched random
 #              controls, on the finding seeds (solid)
@@ -14,8 +16,9 @@
 # every edge between the circuit's heads that path patching passes against
 # its controls on the finding seeds, each with its level from the held-out
 # seeds (just edge-confirm fixtures/gpt2-induction-edges
-# fixtures/gpt2-induction-heldout-edges; D20-D23). An edge can be negative:
-# the sender pushes the receiver's score away (5.1 and 5.5 into 6.9).
+# fixtures/gpt2-induction-heldout-edges; D20-D23); its sign is that of its
+# mean effect on the finding seeds. Two edges are negative: 5.1 and 5.5 into
+# 6.9's query.
 name = ["induction, GPT-2 Small"]
 model = ["gpt2"]
 source = ["attention scores and the literature; heads tested by ablation and patching, edges by path patching"]
@@ -63,6 +66,12 @@ edge_inputs = [
     "q", "q", "q", "q", "q", "q",
     "q", "q", "q", "q", "q",
     "q", "q", "q", "q",
+]
+edge_signs = [
+    "+", "+", "+", "+", "+", "+", "+",
+    "-", "+", "+", "+", "+", "+",
+    "-", "+", "+", "+", "+",
+    "+", "+", "+", "+",
 ]
 evidence = [
     "confirmed", "confirmed", "confirmed", "confirmed", "confirmed", "confirmed", "confirmed",

@@ -32,8 +32,11 @@ cell per <a href="{G}attention-head">head</a> (named layer.head) and one per
 heads</a>, orange like <a href="{G}previous-token-head">previous-token heads</a>,
 deeper for higher; gray neither. Outlined heads are part of the circuit, outlined by
 their <a href="{G}evidence-level">evidence</a>: dashed observed, solid tested, thick
-confirmed. Red arrows are <a href="{G}edge">edges</a>, styled the same way. Hover a
-head for its numbers.""",
+confirmed. Arrows are <a href="{G}edge">edges</a>, styled the same way: red when
+the sender pushes the receiver toward the behavior, teal when away. Each arrow ends at
+the input it enters, marked q (query, left), k (key, middle) or v (value, right). Hover a
+head for its numbers or an edge for its basis. Below the map, the circuit is drawn
+alone as a graph, one panel per input.""",
     "heads.html": f"""One head's <a href="{G}attention">attention</a>: a row per word that
 looks (top to bottom, in order), a column per word looked at, each cell the percent of
 that row's attention. An induction head shows a bright stripe just below the diagonal

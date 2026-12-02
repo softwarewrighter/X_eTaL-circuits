@@ -43,6 +43,10 @@ scores *ARGS:
 map *ARGS:
     scripts/map.sh {{ARGS}}
 
+# Draw a circuit as a layered graph, a panel per input: just graph CIRCUIT.toml [OUT.svg]
+graph *ARGS:
+    scripts/graph.sh {{ARGS}}
+
 # Build the static site into work/site (or OUT_DIR): every picture, drawn by X_eTaL
 pages *ARGS:
     scripts/pages.sh {{ARGS}}

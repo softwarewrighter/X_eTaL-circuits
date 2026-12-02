@@ -1,6 +1,6 @@
 number = 8
 slug = "circuit-graph-view"
-status = "pending"
+status = "in-progress"
 description = """
 The circuit graph view, test-first; closes the saga.
 

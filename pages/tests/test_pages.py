@@ -122,6 +122,14 @@ def test_the_map_is_inline_on_its_page_so_hovering_works(site):
     assert '<g class="head" id="head-5.5">' in (site / "map.html").read_text()
 
 
+def test_the_circuit_graph_is_inline_below_the_map(site):
+    text = (site / "map.html").read_text()
+    graph = (ROOT / "images/gpt2-circuit-graph.svg").read_text()
+    assert (site / "graph.svg").read_text() == graph
+    assert graph.strip() in text
+    assert text.index('<g class="head" id="head-5.5">') < text.index('<g class="panel"')
+
+
 def test_the_head_picker_offers_the_built_heads_and_the_circuit(site):
     text = (site / "heads.html").read_text()
     assert re.search(r'<select id="layer"', text) and re.search(r'<select id="head"', text)

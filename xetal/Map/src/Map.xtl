@@ -6,7 +6,11 @@
 ## for previous token, deeper for higher; hovering a head shows its
 ## numbers. A circuit (a TOML file, experiments/circuits/) is drawn
 ## over it, each edge styled by its evidence: dashed observed, solid
-## tested, thick confirmed.
+## tested, thick confirmed; red when the sender pushes the receiver
+## toward the behavior, teal when away (the edge's sign). An edge ends
+## at the input of its receiver it enters: the query at the left of the
+## receiver's bottom, the key in the middle, the value at the right,
+## each marked q, k or v; hovering an edge shows its basis.
 ##
 ## Import it with an alias of your choice: "mp:" u_se< "Map".
 ## The capture directory and the circuit file are absolute paths
@@ -26,6 +30,7 @@ hexDigits := "0123456789abcdef"
 blue := 59 130 246
 orange := 245 158 11
 edgeInk := "#be123c"
+negInk := "#0d9488"
 mono := "font-family=\"monospace\""
 
 ### Colors
@@ -119,32 +124,75 @@ h:e_dge := { (c, e, L, H) ->
 
 ## The line of an evidence level, or the error naming the levels.
 h:s_tyle := { (c, ev) ->
-  ev m_atch "observed" ? "stroke-width=\"2\" stroke-dasharray=\"6 4\""
-  ev m_atch "tested" ? "stroke-width=\"2\""
-  ev m_atch "confirmed" ? "stroke-width=\"4\""
+  ev m_atch "observed" ? "stroke-width=\"1.5\" stroke-dasharray=\"6 4\""
+  ev m_atch "tested" ? "stroke-width=\"1.5\""
+  ev m_atch "confirmed" ? "stroke-width=\"3\""
   "map" []S_IGNAL c c_at ": evidence \"" c_at ev c_at "\" is not observed, tested or confirmed"
 }
 
-## The middle of head (lay, hd)'s top edge (side 0) or bottom edge
-## (side 1), as x y.
-h:e_nd := { (lay, hd, side, L) ->
-  x := (cw d_iv 2) + h:h_eadX hd
+## Where an input kind ends on its receiver: 1 the query (left), 2 the
+## key (middle), 3 the value (right), or the error naming the kinds.
+h:p_ort := { (c, e, kind) ->
+  kind m_atch "q" ? 1
+  kind m_atch "k" ? 2
+  kind m_atch "v" ? 3
+  "map" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": input \"" c_at kind c_at "\" is not q, k or v"
+}
+
+## An edge's ink and its sign in words: + toward the behavior, - away.
+h:s_ign := { (c, e, sg) ->
+  sg m_atch "+" ? (edgeInk, "positive", "arrow")
+  sg m_atch "-" ? (negInk, "negative", "arrow-neg")
+  "map" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": sign \"" c_at sg c_at "\" is not + or -"
+}
+
+## The point of head (lay, hd) at quarter q of its width (2 the middle)
+## on its top edge (side 0) or bottom edge (side 1), as x y.
+h:e_nd := { (lay, hd, q, side, L) ->
+  x := ((cw * q) d_iv 4) + h:h_eadX hd
   y := (ch * side) + h:r_owY ((L i_ndexOf lay), t_ally L)
   (h:n_ x) c_at " " c_at h:n_ y
 }
 
-## One edge as a curve from the top of its first head to the bottom of
-## its second, a later layer's.
-h:e_dgePath := { (c, e, ev, L, H) ->
+## The words of an input kind's port.
+h:k_indWord := { p ->
+  p = 1 ? "query"
+  p = 2 ? "key"
+  "value"
+}
+
+## One edge as a curve from the top of its first head to its input's
+## port at the bottom of its second, a later layer's, with its basis on
+## hover. a: (evidence, input, sign, basis).
+h:e_dgePath := { (c, e, a, L, H) ->
+  (ev, kind, sg, basis) := a
   v := h:e_dge (c, e, L, H)
   style := h:s_tyle (c, ev)
+  p := h:p_ort (c, e, kind)
+  (ink, word, arrow) := h:s_ign (c, e, sg)
   y2 := h:r_owY ((L i_ndexOf 3 s_elect v), t_ally L)
   mx := ((cw + h:h_eadX 2 s_elect v) + h:h_eadX 4 s_elect v) d_iv 2
   my := 24 + ch + y2
   from := (h:n_ 1 s_elect v) c_at "." c_at h:n_ 2 s_elect v
   to := (h:n_ 3 s_elect v) c_at "." c_at h:n_ 4 s_elect v
-  d := "M" c_at (h:e_nd ((1 s_elect v), (2 s_elect v), 0, L)) c_at " Q " c_at (h:n_ mx) c_at " " c_at (h:n_ my) c_at " " c_at h:e_nd ((3 s_elect v), (4 s_elect v), 1, L)
-  "<path class=\"edge\" data-from=\"" c_at from c_at "\" data-to=\"" c_at to c_at "\" data-evidence=\"" c_at ev c_at "\" d=\"" c_at d c_at "\" fill=\"none\" stroke=\"" c_at edgeInk c_at "\" " c_at style c_at " marker-end=\"url(#arrow)\"/>"
+  d := "M" c_at (h:e_nd ((1 s_elect v), (2 s_elect v), 2, 0, L)) c_at " Q " c_at (h:n_ mx) c_at " " c_at (h:n_ my) c_at " " c_at h:e_nd ((3 s_elect v), (4 s_elect v), p, 1, L)
+  title := "edge " c_at from c_at " -> " c_at to c_at "'s " c_at (h:k_indWord p) c_at ", " c_at word c_at ": " c_at ev c_at " (" c_at basis c_at ")"
+  "<path class=\"edge\" data-from=\"" c_at from c_at "\" data-to=\"" c_at to c_at "\" data-input=\"" c_at kind c_at "\" data-sign=\"" c_at sg c_at "\" data-evidence=\"" c_at ev c_at "\" d=\"" c_at d c_at "\" fill=\"none\" stroke=\"" c_at ink c_at "\" " c_at style c_at " marker-end=\"url(#" c_at arrow c_at ")\"><title>" c_at (hm:x_ml title) c_at "</title></path>"
+}
+
+## An edge's port as "layer head kind" (one per receiver input).
+h:p_ortKey := { (c, e, kind, L, H) ->
+  v := h:e_dge (c, e, L, H)
+  (h:n_ 3 s_elect v) c_at " " c_at (h:n_ 4 s_elect v) c_at " " c_at h:n_ h:p_ort (c, e, kind)
+}
+
+## The letter of a port "layer head kind" inside its receiver's bottom.
+h:p_ortLetter := { (k, L) ->
+  v := f_loor n_umbers k
+  x := ((cw * 3 s_elect v) d_iv 4) + h:h_eadX 2 s_elect v
+  y := (ch - 3) + h:r_owY ((L i_ndexOf f_irst v), t_ally L)
+  letter := (3 s_elect v) s_elect "qkv"
+  "<text class=\"port\" x=\"" c_at (h:n_ x) c_at "\" y=\"" c_at (h:n_ y) c_at "\" " c_at mono c_at " font-size=\"7\" font-weight=\"bold\" fill=\"#111827\" text-anchor=\"middle\">" c_at letter c_at "</text>"
 }
 
 ### Head evidence
@@ -188,7 +236,10 @@ h:t_ext := { (x, y, z, s) -> "<text x=\"" c_at (h:n_ x) c_at "\" y=\"" c_at (h:n
 h:s_watch := { (x, y, f, s) -> "<rect x=\"" c_at (h:n_ x) c_at "\" y=\"" c_at (h:n_ y - 10) c_at "\" width=\"14\" height=\"12\" fill=\"" c_at f c_at "\" stroke=\"#cbd5e1\"/>" c_at h:t_ext (x + 20, y, 11, s) }
 
 ## A sample line of an evidence level and its words at (x, y).
-h:k_eyEdge := { (x, y, ev, s) -> "<path class=\"key-edge\" d=\"M" c_at (h:n_ x) c_at " " c_at (h:n_ y - 4) c_at " H" c_at (h:n_ x + 40) c_at "\" stroke=\"" c_at edgeInk c_at "\" " c_at (h:s_tyle ("key", ev)) c_at "/>" c_at h:t_ext (x + 52, y, 11, s) }
+h:k_eyEdge := { (x, y, ev, s) -> h:k_eyInk (x, y, ev, edgeInk, s) }
+
+## A sample line of an evidence level in an ink and its words at (x, y).
+h:k_eyInk := { (x, y, ev, ink, s) -> "<path class=\"key-edge\" d=\"M" c_at (h:n_ x) c_at " " c_at (h:n_ y - 4) c_at " H" c_at (h:n_ x + 40) c_at "\" stroke=\"" c_at ink c_at "\" " c_at (h:s_tyle ("key", ev)) c_at "/>" c_at h:t_ext (x + 52, y, 11, s) }
 
 ## The color key and the evidence key, from y down.
 h:k_eys := { y ->
@@ -197,17 +248,26 @@ h:k_eys := { y ->
   e1 := h:k_eyEdge (left, y + 46, "observed", "edge observed: attention patterns only (which head feeds which is untested)")
   e2 := h:k_eyEdge (left, y + 66, "tested", "edge tested: path patching beats random controls")
   e3 := h:k_eyEdge (left, y + 86, "confirmed", "edge confirmed: also on held-out seeds")
-  h1 := h:k_eyHead (left, y + 132, "observed", "observed: attention only")
-  h2 := h:k_eyHead (left, y + 156, "tested", "tested: beats random controls on the finding seeds")
-  h3 := h:k_eyHead (left, y + 180, "confirmed", "confirmed: also on the held-out seeds")
-  heads := (h:t_ext (left, y + 112, 11, "head outlines (hover a head for its verdicts):")) c_at "\n" c_at h1 c_at "\n" c_at h2 c_at "\n" c_at h3 c_at "\n"
-  colors c_at "\n" c_at words c_at "\n" c_at e1 c_at "\n" c_at e2 c_at "\n" c_at e3 c_at "\n" c_at heads
+  e4 := h:k_eyInk (left, y + 106, "tested", negInk, "teal: a negative edge, the sender pushes the receiver away")
+  e5 := h:t_ext (left, y + 126, 11, "q k v: the receiver's input the edge enters (query left, key middle, value right)")
+  h1 := h:k_eyHead (left, y + 172, "observed", "observed: attention only")
+  h2 := h:k_eyHead (left, y + 196, "tested", "tested: beats random controls on the finding seeds")
+  h3 := h:k_eyHead (left, y + 220, "confirmed", "confirmed: also on the held-out seeds")
+  heads := (h:t_ext (left, y + 152, 11, "head outlines (hover a head for its verdicts):")) c_at "\n" c_at h1 c_at "\n" c_at h2 c_at "\n" c_at h3 c_at "\n"
+  colors c_at "\n" c_at words c_at "\n" c_at e1 c_at "\n" c_at e2 c_at "\n" c_at e3 c_at "\n" c_at e4 c_at "\n" c_at e5 c_at "\n" c_at heads
 }
 
 ## A sample head outline of an evidence level and its words at (x, y).
 h:k_eyHead := { (x, y, ev, s) -> "<rect class=\"key-head\" x=\"" c_at (h:n_ x + 8) c_at "\" y=\"" c_at (h:n_ y - 13) c_at "\" width=\"24\" height=\"16\" rx=\"3\" fill=\"#f3f4f6\" stroke=\"#111827\" " c_at (h:o_utline ("key", ev)) c_at "/>" c_at h:t_ext (x + 52, y, 11, s) }
 
 ### The picture
+
+## A circuit key with one string per edge.
+h:p_erEdge := { (c, E, k) ->
+  X := c h:k_ey k
+  (t_ally E) != t_ally X ? "map" []S_IGNAL c c_at ": one " c_at k c_at " per edge (" c_at (h:n_ t_ally E) c_at " edges, " c_at (h:n_ t_ally X) c_at ")"
+  X
+}
 
 ## `d s_vg c`: the model map of capture d with circuit file c, as SVG.
 l:s_vg := { d c ->
@@ -217,6 +277,9 @@ l:s_vg := { d c ->
   E := c h:k_ey "edges"
   V := c h:k_ey "evidence"
   (t_ally E) != t_ally V ? "map" []S_IGNAL c c_at ": one evidence level per edge (" c_at (h:n_ t_ally E) c_at " edges, " c_at (h:n_ t_ally V) c_at " levels)"
+  K := h:p_erEdge (c, E, "edge_inputs")
+  S := h:p_erEdge (c, E, "edge_signs")
+  B := h:p_erEdge (c, E, "edge_basis")
   N := c h:k_ey "heads"
   NE := c h:k_ey "head_evidence"
   NB := c h:k_ey "head_basis"
@@ -234,16 +297,17 @@ l:s_vg := { d c ->
   } m_ap r_ange R * H
   mlps := '{ r -> h:m_lpCell ((r s_elect L), h:r_owY (r, R), H) } m_ap r_ange R
   outlines := '{ k -> h:h_eadOutline (c, (d_isclose k s_elect N), (d_isclose k s_elect NE), (d_isclose k s_elect NB), L, H) } m_ap r_ange t_ally N
-  edges := '{ k -> h:e_dgePath (c, (d_isclose k s_elect E), (d_isclose k s_elect V), L, H) } m_ap r_ange t_ally E
+  edges := '{ k -> h:e_dgePath (c, (d_isclose k s_elect E), ((d_isclose k s_elect V), (d_isclose k s_elect K), (d_isclose k s_elect S), d_isclose k s_elect B), L, H) } m_ap r_ange t_ally E
+  ports := '{ k -> h:p_ortLetter ((d_isclose k), L) } m_ap u_nique '{ k -> h:p_ortKey (c, (d_isclose k s_elect E), (d_isclose k s_elect K), L, H) } m_ap r_ange t_ally E
   bottom := top + (ch + gap) * R
   cols := '{ hd -> "<text x=\"" c_at (h:n_ (cw d_iv 2) + h:h_eadX hd) c_at "\" y=\"" c_at (h:n_ bottom + 8) c_at "\" " c_at mono c_at " font-size=\"10\" fill=\"#6b7280\" text-anchor=\"middle\">H" c_at (h:n_ hd) c_at "</text>" } m_ap (r_ange H) - 1
   spine := 40 + mlpWidth + h:h_eadX H
   w := spine + 96
-  z := bottom + 236
+  z := bottom + 276
   name := d_isclose f_irst c h:k_ey "name"
   source := d_isclose f_irst c h:k_ey "source"
-  head := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" c_at (h:n_ w) c_at "\" height=\"" c_at (h:n_ z) c_at "\" viewBox=\"0 0 " c_at (h:n_ w) c_at " " c_at (h:n_ z) c_at "\" role=\"img\">\n<rect width=\"" c_at (h:n_ w) c_at "\" height=\"" c_at (h:n_ z) c_at "\" fill=\"#ffffff\"/>\n<defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"" c_at edgeInk c_at "\"/></marker><marker id=\"spine\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerWidth=\"4\" markerHeight=\"4\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"#4b5563\"/></marker></defs>\n"
+  head := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" c_at (h:n_ w) c_at "\" height=\"" c_at (h:n_ z) c_at "\" viewBox=\"0 0 " c_at (h:n_ w) c_at " " c_at (h:n_ z) c_at "\" role=\"img\">\n<rect width=\"" c_at (h:n_ w) c_at "\" height=\"" c_at (h:n_ z) c_at "\" fill=\"#ffffff\"/>\n<defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"" c_at edgeInk c_at "\"/></marker><marker id=\"arrow-neg\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"" c_at negInk c_at "\"/></marker><marker id=\"spine\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerWidth=\"4\" markerHeight=\"4\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"#4b5563\"/></marker></defs>\n"
   titles := (h:t_ext (8, 20, 14, model c_at " model map, circuit: " c_at name)) c_at "\n" c_at (h:t_ext (8, 40, 11, "a row per layer (embedding at the bottom), a cell per head and per MLP")) c_at "\n" c_at (h:t_ext (8, 56, 11, "circuit from: " c_at source)) c_at "\n"
   stream := "<path class=\"residual\" d=\"M" c_at (h:n_ spine) c_at " " c_at (h:n_ bottom) c_at " V" c_at (h:n_ top - 12) c_at "\" stroke=\"#4b5563\" stroke-width=\"4\" marker-end=\"url(#spine)\"/>\n" c_at (h:t_ext (spine - 24, top - 22, 11, "unembed")) c_at "\n" c_at (h:t_ext (spine - 18, bottom + 18, 11, "embed")) c_at "\n"
-  head c_at titles c_at stream c_at (h:l_ines heads) c_at (h:l_ines mlps) c_at (h:l_ines cols) c_at (h:l_ines outlines) c_at (h:l_ines edges) c_at (h:k_eys bottom + 40) c_at "</svg>"
+  head c_at titles c_at stream c_at (h:l_ines heads) c_at (h:l_ines mlps) c_at (h:l_ines cols) c_at (h:l_ines outlines) c_at (h:l_ines edges) c_at (h:l_ines ports) c_at (h:k_eys bottom + 40) c_at "</svg>"
 }

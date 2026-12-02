@@ -1,6 +1,7 @@
-"""experiments/circuits/gpt2-induction.toml's edges are what the edge runs give: every
-edge between the circuit's heads that passes on the finding seeds, with its input,
-level and basis by the rules of docs/design.md (D18, D22, D23), computed with numpy."""
+"""experiments/circuits/gpt2-induction.toml's edges are what the edge runs give:
+every edge between the circuit's heads that passes on the finding seeds, with its
+input, sign (that of its mean effect on the finding seeds), level and basis by the
+rules of docs/design.md (D18, D22, D23), computed with numpy."""
 
 import tomllib
 from pathlib import Path
@@ -31,7 +32,7 @@ def signed(x: float) -> str:
     return f"+{r}" if r >= 0 else str(r)
 
 
-def expected(heads: list[str]) -> list[tuple[str, str, str, str]]:
+def expected(heads: list[str]) -> list[tuple[str, str, str, str, str]]:
     edges, f, pf = verdict(F / "gpt2-induction-edges")
     held, g, ph = verdict(F / "gpt2-induction-heldout-edges")
     assert held == edges
@@ -45,13 +46,14 @@ def expected(heads: list[str]) -> list[tuple[str, str, str, str]]:
             level = "confirmed" if ph[i] else "tested"
             said = "confirmed" if ph[i] else "tested only"
             basis = f"path patching into the {WORDS[kind]}: {said} ({signed(f[i])}%, held-out {signed(g[i])}%)"  # noqa: E501
-            out.append((f"{s} {head}", kind, level, basis))
+            out.append((f"{s} {head}", kind, "+" if f[i] >= 0 else "-", level, basis))
     return out
 
 
 def test_the_circuits_edges_follow_from_the_edge_runs():
     c = tomllib.loads(CIRCUIT.read_text())
-    got = list(zip(c["edges"], c["edge_inputs"], c["evidence"], c["edge_basis"], strict=True))
+    keys = ("edges", "edge_inputs", "edge_signs", "evidence", "edge_basis")
+    got = list(zip(*(c[k] for k in keys), strict=True))
     assert got == expected(c["heads"])
 
 

@@ -12,7 +12,9 @@ circuit comes from), `heads` (layer.head by the model's numbers, from
 0) with their `roles`, each head's `head_evidence` level and its
 `head_basis` (each method's verdict), and `edges` ("a b": a feeds b) with one
 `evidence` level each, the input of b it enters (`edge_inputs`: q, k or
-v) and its basis (`edge_basis`):
+v), its sign (`edge_signs`: `+` when a pushes b toward the behavior, `-`
+when away) and its basis (`edge_basis`). `just graph` draws the same
+file as a layered graph, one panel per input:
 
 | Level | Drawn | Means |
 | ----- | ----- | ----- |

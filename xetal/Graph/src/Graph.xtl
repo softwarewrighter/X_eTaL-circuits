@@ -1,0 +1,252 @@
+## Graph: a circuit's heads and edges as a layered graph, as SVG. One
+## panel per input an edge can enter (query, key, value); in each, a row
+## per layer that holds a circuit head, the first at the bottom, and a
+## head in its column by head number (as on the model map), so a sender
+## sits below its receivers. Each edge runs from the top of its sender to
+## the bottom of its receiver: dashed observed, solid tested, thick
+## confirmed; red when the sender pushes the receiver toward the
+## behavior, teal when away. A head no edge of the panel touches is
+## faded. Hovering a head shows its role and evidence, an edge its basis.
+##
+## The circuit file is the one the model map reads
+## (experiments/circuits/*.toml): heads, roles, head_evidence,
+## head_basis, edges, edge_inputs, edge_signs, evidence and edge_basis.
+##
+## Import it with an alias of your choice: "gr:" u_se< "Graph".
+## The circuit file is an absolute path.
+
+"hm:" u_se< "Heatmap"
+
+nodeW := 40
+nodeH := 24
+pitch := 46
+rowPitch := 64
+left := 44
+panelTop := 44
+posInk := "#be123c"
+negInk := "#0d9488"
+mono := "font-family=\"monospace\""
+
+### Reading the circuit
+
+## A circuit file's key (its strings, boxed).
+h:k_ey := { c k -> c []L_IST k }
+
+## A number as text.
+h:n_ := { v -> f_ormat v }
+
+## Boxed lines as one text, a newline after each.
+h:l_ines := { B ->
+  (t_ally B) = 0 ? ""
+  d_isclose '{ a b -> e_nclose (d_isclose a) c_at d_isclose b } r_/ '{ b -> (d_isclose b) c_at "\n" } m_ap B
+}
+
+## The numbers of "layer.head" or "layer.head layer.head".
+h:n_ums := { s ->
+  f_loor n_umbers '{ x ->
+    x = f_irst "." ? f_irst " "
+    x
+  } e_ach s
+}
+
+## `h_eads c`: the circuit file c's heads as rows of layer and head.
+l:h_eads := { c -> m_ix '{ k -> h:h_eadOf (c, d_isclose k) } m_ap c h:k_ey "heads" }
+
+## One head "layer.head" as layer head, or the error.
+h:h_eadOf := { (c, name) ->
+  v := h:n_ums name
+  (t_ally v) != 2 ? "graph" []S_IGNAL c c_at ": head \"" c_at name c_at "\" is not \"layer.head\""
+  v
+}
+
+## A circuit key with one string per item of E (named what).
+h:p_er := { (c, E, k, what) ->
+  X := c h:k_ey k
+  (t_ally E) != t_ally X ? "graph" []S_IGNAL c c_at ": one " c_at k c_at " per " c_at what c_at " (" c_at (h:n_ t_ally E) c_at " " c_at what c_at "s, " c_at (h:n_ t_ally X) c_at ")"
+  X
+}
+
+## Edge e's sender and receiver as rows (from 1) of the heads T, or the
+## error.
+h:e_nds := { (c, e, T) ->
+  v := h:n_ums e
+  (t_ally v) != 4 ? "graph" []S_IGNAL c c_at ": edge \"" c_at e c_at "\" is not \"layer.head layer.head\""
+  s := T i_ndexOf 2 t_ake v
+  r := T i_ndexOf 2 d_rop v
+  s > t_ally T ? "graph" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": its sender is not a circuit head"
+  r > t_ally T ? "graph" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": its receiver is not a circuit head"
+  (3 s_elect v) <= 1 s_elect v ? "graph" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": a head feeds only a later layer"
+  s c_at r
+}
+
+### Styles
+
+## The line of an evidence level, or the error naming the levels.
+h:s_tyle := { (c, ev) ->
+  ev m_atch "observed" ? "stroke-width=\"1.5\" stroke-dasharray=\"6 4\""
+  ev m_atch "tested" ? "stroke-width=\"1.5\""
+  ev m_atch "confirmed" ? "stroke-width=\"3\""
+  "graph" []S_IGNAL c c_at ": evidence \"" c_at ev c_at "\" is not observed, tested or confirmed"
+}
+
+## A head's outline of an evidence level, or the error.
+h:o_utline := { (c, ev) ->
+  ev m_atch "observed" ? "stroke-width=\"1.5\" stroke-dasharray=\"4 3\""
+  ev m_atch "tested" ? "stroke-width=\"1.5\""
+  ev m_atch "confirmed" ? "stroke-width=\"3\""
+  "graph" []S_IGNAL c c_at ": head evidence \"" c_at ev c_at "\" is not observed, tested or confirmed"
+}
+
+## An edge's ink, its sign in words and its arrow, or the error.
+h:s_ign := { (c, e, sg) ->
+  sg m_atch "+" ? (posInk, "positive", "arrow")
+  sg m_atch "-" ? (negInk, "negative", "arrow-neg")
+  "graph" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": sign \"" c_at sg c_at "\" is not + or -"
+}
+
+## The word of an input kind, or the error.
+h:k_ind := { (c, e, kind) ->
+  kind m_atch "q" ? "query"
+  kind m_atch "k" ? "key"
+  kind m_atch "v" ? "value"
+  "graph" []S_IGNAL c c_at ": edge \"" c_at e c_at "\": input \"" c_at kind c_at "\" is not q, k or v"
+}
+
+### Layout
+
+## The left of head number hd's node.
+h:n_odeX := { hd -> left + pitch * hd }
+
+## The top of the node of layer lay in a panel starting at y0; Ls: the
+## layers drawn, ascending (the first at the bottom).
+h:n_odeY := { (lay, Ls, y0) -> y0 + panelTop + rowPitch * (t_ally Ls) - Ls i_ndexOf lay }
+
+## A line of text at (x, y) in size z.
+h:t_ext := { (x, y, z, s) -> "<text x=\"" c_at (h:n_ x) c_at "\" y=\"" c_at (h:n_ y) c_at "\" " c_at mono c_at " font-size=\"" c_at (h:n_ z) c_at "\" fill=\"#1f2937\" xml:space=\"preserve\">" c_at (hm:x_ml s) c_at "</text>" }
+
+### Drawing
+
+## A faded node's attribute when no edge of the panel touches it.
+h:f_ade := { on ->
+  on ? ""
+  " opacity=\"0.35\""
+}
+
+## An arrowhead marker in an ink.
+h:m_arker := { (id, ink) -> "<marker id=\"" c_at id c_at "\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"10\" markerHeight=\"10\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"" c_at ink c_at "\"/></marker>" }
+
+## One head's node. a: (name, role, evidence, basis); on: whether an edge
+## of the panel touches it.
+h:n_ode := { (c, v, a, on, Ls, y0) ->
+  (name, role, ev, basis) := a
+  x := h:n_odeX 2 s_elect v
+  y := h:n_odeY ((f_irst v), Ls, y0)
+  title := "head " c_at name c_at ": " c_at role c_at "; " c_at ev c_at " (" c_at basis c_at ")"
+  rect := "<rect x=\"" c_at (h:n_ x) c_at "\" y=\"" c_at (h:n_ y) c_at "\" width=\"" c_at (h:n_ nodeW) c_at "\" height=\"" c_at (h:n_ nodeH) c_at "\" rx=\"4\" fill=\"#f8fafc\" stroke=\"#111827\" " c_at (h:o_utline (c, ev)) c_at "/>"
+  label := "<text x=\"" c_at (h:n_ x + nodeW d_iv 2) c_at "\" y=\"" c_at (h:n_ y + nodeH d_iv 2) c_at "\" " c_at mono c_at " font-size=\"10\" fill=\"#111827\" text-anchor=\"middle\" dominant-baseline=\"central\">" c_at name c_at "</text>"
+  "<g class=\"node\" data-head=\"" c_at name c_at "\"" c_at (h:f_ade on) c_at "><title>" c_at (hm:x_ml title) c_at "</title>" c_at rect c_at label c_at "</g>"
+}
+
+## One edge from the top of its sender to the bottom of its receiver.
+## a: (edge, evidence, input, sign, basis); sv, rv: the two heads.
+h:e_dge := { (c, a, sv, rv, Ls, y0) ->
+  (e, ev, kind, sg, basis) := a
+  (ink, word, arrow) := h:s_ign (c, e, sg)
+  x1 := (nodeW d_iv 2) + h:n_odeX 2 s_elect sv
+  y1 := h:n_odeY ((f_irst sv), Ls, y0)
+  x2 := (nodeW d_iv 2) + h:n_odeX 2 s_elect rv
+  y2 := nodeH + h:n_odeY ((f_irst rv), Ls, y0)
+  d := "M" c_at (h:n_ x1) c_at " " c_at (h:n_ y1) c_at " C" c_at (h:n_ x1) c_at " " c_at (h:n_ y1 - 30) c_at " " c_at (h:n_ x2) c_at " " c_at (h:n_ y2 + 30) c_at " " c_at (h:n_ x2) c_at " " c_at h:n_ y2
+  from := (h:n_ f_irst sv) c_at "." c_at h:n_ 2 s_elect sv
+  to := (h:n_ f_irst rv) c_at "." c_at h:n_ 2 s_elect rv
+  title := "edge " c_at from c_at " -> " c_at to c_at "'s " c_at (h:k_ind (c, e, kind)) c_at ", " c_at word c_at ": " c_at ev c_at " (" c_at basis c_at ")"
+  "<path class=\"edge\" data-from=\"" c_at from c_at "\" data-to=\"" c_at to c_at "\" data-input=\"" c_at kind c_at "\" data-sign=\"" c_at sg c_at "\" data-evidence=\"" c_at ev c_at "\" d=\"" c_at d c_at "\" fill=\"none\" stroke=\"" c_at ink c_at "\" " c_at (h:s_tyle (c, ev)) c_at " marker-end=\"url(#" c_at arrow c_at ")\"><title>" c_at (hm:x_ml title) c_at "</title></path>"
+}
+
+## The circuit read and checked: (T heads, P edges' ends as rows of
+## sender and receiver, Ls layers drawn).
+h:r_ead := { c ->
+  T := l:h_eads c
+  E := c h:k_ey "edges"
+  P := m_ix '{ k -> h:e_nds (c, (d_isclose k), T) } m_ap E
+  K := h:p_er (c, E, "edge_inputs", "edge")
+  _ := '{ k -> h:k_ind (c, (d_isclose k s_elect E), d_isclose k s_elect K) } m_ap r_ange t_ally E
+  Ls := s_ort u_nique f_irst_2 T
+  (T, P, Ls)
+}
+
+## The panel of input kind (q, k or v) from y0: its title, its nodes and
+## its edges, and its height. When no edge enters that input, a line
+## says so.
+h:p_anel := { (c, kind, y0) ->
+  (T, P, Ls) := h:r_ead c
+  E := c h:k_ey "edges"
+  K := h:p_er (c, E, "edge_inputs", "edge")
+  W := w_here '{ k -> (d_isclose k) m_atch kind } e_ach K
+  word := h:k_ind (c, "", kind)
+  g := "<g class=\"panel\" data-input=\"" c_at kind c_at "\">\n"
+  (t_ally W) = 0 ? (g c_at (h:t_ext (8, y0 + 22, 13, "into the " c_at word c_at ": no edges")) c_at "\n</g>\n", 36)
+  title := h:t_ext (8, y0 + 22, 13, "into the " c_at word c_at ": " c_at (h:n_ t_ally W) c_at " edges")
+  (g c_at title c_at "\n" c_at (h:l_ayers (Ls, y0)) c_at (h:n_odes (c, T, W s_elect P, Ls, y0)) c_at (h:e_dges (c, W, T, P, Ls, y0)) c_at "</g>\n", panelTop + 16 + rowPitch * t_ally Ls)
+}
+
+## The layer labels down the left of a panel.
+h:l_ayers := { (Ls, y0) ->
+  h:l_ines '{ lay -> "<text class=\"layer-label\" x=\"" c_at (h:n_ left - 8) c_at "\" y=\"" c_at (h:n_ (nodeH d_iv 2) + h:n_odeY (lay, Ls, y0)) c_at "\" " c_at mono c_at " font-size=\"11\" fill=\"#6b7280\" text-anchor=\"end\" dominant-baseline=\"central\">L" c_at (h:n_ lay) c_at "</text>" } m_ap Ls
+}
+
+## Every circuit head's node in a panel whose edges' ends are Q.
+h:n_odes := { (c, T, Q, Ls, y0) ->
+  N := c h:k_ey "heads"
+  R := h:p_er (c, N, "roles", "head")
+  V := h:p_er (c, N, "head_evidence", "head")
+  B := h:p_er (c, N, "head_basis", "head")
+  on := (r_ange t_ally T) m_ember? r_avel Q
+  h:l_ines '{ k -> h:n_ode (c, (k s_elect T), ((d_isclose k s_elect N), (d_isclose k s_elect R), (d_isclose k s_elect V), d_isclose k s_elect B), (k s_elect on), Ls, y0) } m_ap r_ange t_ally T
+}
+
+## The edges W (positions in the file) of a panel.
+h:e_dges := { (c, W, T, P, Ls, y0) ->
+  E := c h:k_ey "edges"
+  V := h:p_er (c, E, "evidence", "edge")
+  K := h:p_er (c, E, "edge_inputs", "edge")
+  S := h:p_er (c, E, "edge_signs", "edge")
+  B := h:p_er (c, E, "edge_basis", "edge")
+  h:l_ines '{ k ->
+    p := k s_elect P
+    h:e_dge (c, ((d_isclose k s_elect E), (d_isclose k s_elect V), (d_isclose k s_elect K), (d_isclose k s_elect S), d_isclose k s_elect B), ((f_irst p) s_elect T), ((2 s_elect p) s_elect T), Ls, y0)
+  } m_ap W
+}
+
+### Keys
+
+## A sample edge of an evidence level in an ink, and its words, at (x, y).
+h:k_eyEdge := { (x, y, ev, ink, s) -> "<path class=\"key-edge\" d=\"M" c_at (h:n_ x) c_at " " c_at (h:n_ y - 4) c_at " H" c_at (h:n_ x + 40) c_at "\" stroke=\"" c_at ink c_at "\" " c_at (h:s_tyle ("key", ev)) c_at "/>" c_at h:t_ext (x + 52, y, 11, s) }
+
+## The key from y down.
+h:k_eys := { y ->
+  a := h:k_eyEdge (left, y, "observed", posInk, "observed: attention patterns or the literature only")
+  b := h:k_eyEdge (left, y + 20, "tested", posInk, "tested: path patching beats random controls")
+  d := h:k_eyEdge (left, y + 40, "confirmed", posInk, "confirmed: also on held-out seeds")
+  e := h:k_eyEdge (left, y + 60, "tested", negInk, "teal: a negative edge, the sender pushes the receiver away")
+  f := h:t_ext (left, y + 84, 11, "head outlines: dashed observed, thin tested, thick confirmed; faded: no edge in that panel")
+  a c_at "\n" c_at b c_at "\n" c_at d c_at "\n" c_at e c_at "\n" c_at f c_at "\n"
+}
+
+### The picture
+
+## `s_vg c`: the circuit file c as a layered graph, a panel per input
+## (query, key, value), as SVG.
+l:s_vg := { c ->
+  T := l:h_eads c
+  (q, hq) := h:p_anel (c, "q", 56)
+  (k, hk) := h:p_anel (c, "k", 56 + hq)
+  (v, hv) := h:p_anel (c, "v", 56 + hq + hk)
+  bottom := 56 + hq + hk + hv
+  w := 700 m_ax left + 24 + pitch * 1 + 'm_ax r_/ 2 s_elect_2 T
+  z := bottom + 110
+  name := d_isclose f_irst c h:k_ey "name"
+  head := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" c_at (h:n_ w) c_at "\" height=\"" c_at (h:n_ z) c_at "\" viewBox=\"0 0 " c_at (h:n_ w) c_at " " c_at (h:n_ z) c_at "\" role=\"img\">\n<rect width=\"" c_at (h:n_ w) c_at "\" height=\"" c_at (h:n_ z) c_at "\" fill=\"#ffffff\"/>\n<defs>" c_at (h:m_arker ("arrow", posInk)) c_at (h:m_arker ("arrow-neg", negInk)) c_at "</defs>\n"
+  titles := (h:t_ext (8, 20, 14, "circuit graph: " c_at name)) c_at "\n" c_at (h:t_ext (8, 40, 11, "a panel per input of the receiver; a row per layer, senders below receivers; a column per head number")) c_at "\n"
+  head c_at titles c_at q c_at k c_at v c_at (h:k_eys bottom + 16) c_at "</svg>"
+}

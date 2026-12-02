@@ -190,7 +190,12 @@ numbers. MLPs have no score yet.
 
 A circuit is drawn over the map from a file in
 [`experiments/circuits/`](experiments/README.md): its heads and its
-edges, each edge with the evidence it has reached.
+edges, each edge with the evidence it has reached. An edge ends at the
+input of its receiver it enters, marked under the receiver: the query
+(q) at the left of the cell's bottom, the key (k) in the middle, the
+value (v) at the right. It is red when the sender pushes the receiver
+toward the behavior and teal when it pushes it away. Hovering an edge
+shows its basis.
 
 | Line | Evidence |
 | ---- | -------- |
@@ -213,9 +218,33 @@ previous-token head 4.11, the induction heads 5.1, 5.5, 6.9, 7.2 and
 0.1). Its 22 edges are every edge between those heads that path
 patching confirms (see the edge sections below): 4.11 into the
 induction heads' keys, the induction heads into the queries of 7.6,
-9.6, 9.9 and 10.1, and 0.1 into 6.9's query, all thick. The map does
-not yet show which input an edge enters, or that 5.1 and 5.5 push
-6.9's query away rather than toward its target.
+9.6, 9.9 and 10.1, and 0.1 into 6.9's query, all thick. Two are teal:
+5.1 and 5.5 push 6.9's query away from its target.
+
+### The circuit as a graph
+
+On the map, 22 edges cross a grid of 144 heads. `just graph` draws the
+circuit alone, in X_eTaL (`xetal/Graph`), with one panel for each input
+an edge can enter: query, key and value. Each panel has a row for every
+layer that holds a circuit head, with the first layer at the bottom,
+so every edge runs upward from sender to receiver. Each head sits in
+the column of its head number, as on the map. A head that no edge of
+the panel touches is faded. Lines and colors mean what they mean on
+the map. Hovering a head shows its role and evidence; hovering an edge
+shows its basis.
+
+```bash
+just graph experiments/circuits/gpt2-induction.toml images/gpt2-circuit-graph.svg
+```
+
+![The induction circuit as a layered graph: 17 edges into queries, 5 into keys, none into values](images/gpt2-circuit-graph.svg)
+
+The panels separate the circuit's two halves. The key panel holds the
+previous-token half: 4.11 writes into the keys of all five induction
+heads. The query panel holds everything downstream. The induction heads
+feed the queries of 7.6, 9.6, 9.9 and 10.1, and 6.9 also reads 0.1, 5.1
+and 5.5. Two smaller edges cross between the halves: 4.11 into 5.1's
+query and 5.1 into 7.10's query. No confirmed edge enters a value.
 
 ## Testing heads by intervention
 
@@ -623,8 +652,9 @@ just screenshot            # images/demo.png
 
 Early: the adapter writes captures, X_eTaL reads and checks them
 (`xetal/Capture`), draws any head as a heatmap (`xetal/Heatmap`),
-scores every head (`xetal/Scores`) and draws the model map with a
-circuit over it (`xetal/Map`, see [`xetal/README.md`](xetal/README.md)).
+scores every head (`xetal/Scores`), draws the model map with a
+circuit over it (`xetal/Map`) and the circuit alone as a graph
+(`xetal/Graph`, see [`xetal/README.md`](xetal/README.md)).
 The [live demo](https://softwarewrighter.github.io/X_eTaL-circuits/)
 shows all of it. Interventions (ablation and patching) are measured
 and drawn, compared with random controls and confirmed on held-out

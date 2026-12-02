@@ -187,7 +187,7 @@ What was learned for later sagas:
 - The circuit file is checked against the runs by a test, so the map
   cannot claim more than the runs show.
 
-## Saga 3 -- circuit-discovery (Milestone 3)  [ACTIVE]
+## Saga 3 -- circuit-discovery (Milestone 3)  [DONE]
 
 Goal: test the edges of the induction circuit in GPT-2 Small, which
 Saga 2 left observed: does 4.11 feed the induction heads, and through
@@ -222,7 +222,43 @@ between its heads, all confirmed, checked against the runs; map thick);
 faithfulness (D24: the circuit keeps 13% / 9% held-out of the logit
 difference, random subgraphs of its size under 2%; its heads with every
 path 24% / 17%, with the ten heads outside it that feed it 52%; the
-model without it 21% / 20%: real, not faithful nor complete).
+model without it 21% / 20%: real, not faithful nor complete);
+circuit-graph-view (D25: edges carry their sign and end at their
+input on the map; xetal/Graph draws the circuit alone, a panel per
+input).
+
+Outcome. The induction circuit's edges in GPT-2 Small are tested:
+4.11 writes into the keys of all five induction heads (24-41% of their
+key-score gap, confirmed on held-out seeds), the induction heads write
+into the queries of 7.6, 9.6, 9.9 and 10.1, and 0.1 into 6.9's query;
+5.1 and 5.5 push 6.9's query away. All 22 edges between the twelve
+heads are confirmed. No confirmed edge enters a value. The circuit
+alone beats random subgraphs of its size by a factor of eight but
+keeps only 13% of the behavior (9% held-out): it is real, but not
+faithful, and the model without it still keeps about 20%. What was
+learned for later sagas:
+
+- Attribution patching ranks edges almost exactly as path patching
+  does (Pearson 0.98 / 0.999 in the metric's units), in seconds, so
+  path patching is needed only for the chosen edges.
+- Each input needs its own twin and metric: the key twin and the
+  attention-score metric were needed before any key edge showed up.
+- A circuit drawn from what passes edge by edge is far from sufficient.
+  Faithfulness should be measured as soon as a circuit is proposed,
+  not at the end. The heads outside the circuit that feed it double
+  what it keeps.
+- MLPs are not nodes yet; they are always kept, so the 13% is an
+  upper bound for heads alone, not a measure of the MLPs' role.
+
+## Saga 3b -- circuit-completion (draft, after Saga 3)
+
+Goal: close the faithfulness gap the Saga 3 outcome leaves, on the same
+experiment and seeds. Add the ten outside heads with confirmed edges
+into the circuit and test their own edges. Make MLPs senders and nodes.
+Search for the smallest subgraph that keeps 80% (greedy addition by
+edge share, checked against random subgraphs and on held-out seeds).
+Draw what changes with `just graph`. To be decided with the user
+against starting Saga 4.
 
 ## Saga 4 -- icl-behavior
 
@@ -244,6 +280,12 @@ X_eTaL), compare models (Qwen, SmolLM and the local coding models;
 base against instruction-tuned).
 
 ## Saga 5 -- icl-mechanistic
+
+Revised after Saga 3: run attribution patching first and path-patch
+only the chosen edges (D21), give each input its own twin and metric
+(D20), and measure faithfulness against random subgraphs as soon as a
+circuit is proposed (D24). The graph view draws the label and class
+paths per input, which is where the paper's value/key split shows.
 
 Needs X_eTaL to read Qwen-sized captures: the array-file extension
 (Saga 1's step arrayfile-extension, reserved for X_eTaL-extensions,

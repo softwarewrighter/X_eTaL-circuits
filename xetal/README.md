@@ -90,8 +90,10 @@ head colored by its scores (blue induction, orange previous token,
 deeper for higher, gray under 20%; the numbers on hover), an MLP cell
 per layer, the residual stream, and a circuit from a TOML file in
 `experiments/circuits/` drawn over it, each edge dashed (observed),
-solid (tested) or thick (confirmed). `just map` (scripts/map.sh) is
-its command line and makes both paths absolute.
+solid (tested) or thick (confirmed), red or teal by its sign, ending
+at the input it enters (q left, k middle, v right of the receiver's
+bottom, marked by a letter). `just map` (scripts/map.sh) is its
+command line and makes both paths absolute.
 
 | Function | Gives |
 | -------- | ----- |
@@ -172,6 +174,25 @@ and keys, logit difference for values and the logits).
 ```bash
 just edge-verdict fixtures/gpt2-induction-edges images/gpt2-edges
 just edge-confirm fixtures/gpt2-induction-edges fixtures/gpt2-induction-heldout-edges images/gpt2-edges
+```
+
+## Graph
+
+A circuit file alone as a layered graph: one panel per input an edge
+can enter (query, key, value); in each, a row per layer that holds a
+circuit head (the first at the bottom) and a column per head number,
+so every edge runs up from sender to receiver. Edges are styled as on
+the map; heads no edge of a panel touches are faded; heads and edges
+show their evidence on hover. `just graph` (scripts/graph.sh) is its
+command line.
+
+| Function | Gives |
+| -------- | ----- |
+| `gr:s_vg c` | the graph of circuit file c, as SVG; bad heads, edges, inputs, signs or levels are refused |
+| `gr:h_eads c` | the circuit's heads as rows of layer and head |
+
+```bash
+just graph experiments/circuits/gpt2-induction.toml images/gpt2-circuit-graph.svg
 ```
 
 ## Faithfulness

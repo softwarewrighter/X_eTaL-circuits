@@ -59,6 +59,7 @@ def build(out: Path, heads: list[tuple[int, int]] | None = None) -> None:
     draw_heads(out, heads)
     report = script("scores.sh", str(CAPTURE), str(out / "scores"))
     script("map.sh", str(CAPTURE), str(CIRCUIT), str(out / "map.svg"))
+    script("graph.sh", str(CIRCUIT), str(out / "graph.svg"))
     effects = {
         kind: script(
             "effects.sh", str(ROOT / "fixtures" / f"gpt2-induction-{kind}"), str(out / "effects")
