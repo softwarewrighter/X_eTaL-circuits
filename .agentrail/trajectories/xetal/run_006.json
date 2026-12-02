@@ -1,0 +1,11 @@
+{
+  "task_type": "xetal",
+  "state": {
+    "number": 8,
+    "step": "circuit-graph-view"
+  },
+  "action": "TDD on Map and new Graph library with SVG-parsing tests; rendered SVGs with headless Chrome to review; just check and xetal-test green",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T21:01:21"
+}

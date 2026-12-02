@@ -1,6 +1,6 @@
 number = 8
 slug = "circuit-graph-view"
-status = "in-progress"
+status = "completed"
 description = """
 The circuit graph view, test-first; closes the saga.
 
@@ -8,5 +8,6 @@ The circuit graph view, test-first; closes the saga.
 role = "production"
 context_files = []
 created_at = "2026-11-24T19:40:39"
+completed_at = "2026-12-01T21:01:21"
 task_type = "xetal"
-commits = []
+commits = ["755ca3c41da1cc44bbdab145541e806162b239ce"]

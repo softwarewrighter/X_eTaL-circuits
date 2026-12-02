@@ -1,0 +1,1 @@
+Circuit graph view: edge_signs in the circuit file (derived from runs); the map ends edges at their q/k/v port with letters, teal negative edges, basis on hover, thinner confirmed lines; new xetal/Graph (just graph) draws the circuit per input panel; map page, README, screenshot, D25; Saga 3 closed in plan.md with outcome, a draft Saga 3b circuit-completion and Saga 5 revised
