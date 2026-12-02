@@ -8,6 +8,9 @@
   <br>
   <a href="https://blog.softwarewrighter.com/series/#array-languages">Read the blog series on array languages</a>
   -- posts on X_eTaL and array languages
+  <br>
+  <a href="https://blog.softwarewrighter.com/series/#deep-learning">Read the Deep Learning blog series</a>
+  -- research papers reproduced and analyzed in X_eTaL, this one among them
 </p>
 
 <p align="center">
