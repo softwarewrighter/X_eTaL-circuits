@@ -114,3 +114,8 @@ faithful *ARGS:
 # How much of the behavior the circuit alone keeps (X_eTaL): just faithfulness FINDING_DIR HELDOUT_DIR [OUT_DIR]
 faithfulness *ARGS:
     scripts/faithfulness.sh {{ARGS}}
+
+# CHANGES.md in the common form (the checker checks itself first)
+check-changes:
+    scripts/check-changes.py --self-test
+    scripts/check-changes.py

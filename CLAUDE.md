@@ -465,6 +465,11 @@ ADAPTER_MODEL_TESTS=1 just adapter-test   # include tests that load a model
 - American spellings only, everywhere: docs, comments, identifiers,
   commit messages (color, behavior, modeled, labeled, -ize).
 - Markdown is ASCII-only (`sw-markdown-checker`, run by `just check`).
+- `CHANGES.md` gets a line for every commit, newest first, grouped by
+  day (Pacific), each line beginning with its time and a category
+  (`- 14:05 \`feat\` ...`), the categories those its `Categories:`
+  paragraph lists; `just check` checks the form (`scripts/check-changes.py`,
+  the same file in every X_eTaL repository; `just check-changes`).
 - User-facing docs (README, the docs under `xetal/` and
   `experiments/`) say WHAT and HOW. Saga and step numbers, dates and
   roadmap talk live only in `docs/plan.md` and the decisions register

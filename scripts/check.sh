@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The repository checks: adapter lint + tests, ASCII-only markdown.
+# The repository checks: adapter lint + tests, ASCII-only markdown,
+# CHANGES.md's form.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 "$root/scripts/adapter-test.sh"
@@ -8,3 +9,5 @@ cd "$root"
 sw-markdown-checker -f "docs/*.md"
 sw-markdown-checker -f README.md
 for f in xetal/README.md experiments/README.md; do sw-markdown-checker -f "$f"; done
+"$root/scripts/check-changes.py" --self-test
+"$root/scripts/check-changes.py"
