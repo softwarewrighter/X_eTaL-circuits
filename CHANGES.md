@@ -16,6 +16,7 @@ XETAL_ML_COMMIT).
 
 ## 2026-12-02
 
+- 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
 - 13:00 `build` CHANGES.md started from the history, in the common form; scripts/check-changes.py in `just check` and `just check-changes`; CLAUDE.md says so (the user: every repository keeps CHANGES.md the same way)
 - 12:55 `docs` README links the Deep Learning blog series (the user)
 
