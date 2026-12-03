@@ -16,6 +16,7 @@ XETAL_ML_COMMIT).
 
 ## 2026-12-02
 
+- 18:55 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes (the repository has no Cargo workspace of its own; the pin applies to the X_eTaL clone it builds under work/).
 - 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
 - 13:00 `build` CHANGES.md started from the history, in the common form; scripts/check-changes.py in `just check` and `just check-changes`; CLAUDE.md says so (the user: every repository keeps CHANGES.md the same way)
 - 12:55 `docs` README links the Deep Learning blog series (the user)
