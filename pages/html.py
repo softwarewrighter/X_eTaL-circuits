@@ -231,7 +231,7 @@ larger than every control's, in either direction.</p>
 {grids}"""
 
 
-def faithfulness_body(report: str) -> str:
+def faithfulness_body(report: str, extended: str) -> str:
     return f"""<p>Is the circuit enough on its own? The clean prompt is run with only the
 circuit kept: every other head writes its average output, and every path between
 circuit heads that is not one of its edges carries the sender's average instead. What
@@ -242,6 +242,14 @@ same size, on the finding and the held-out seeds.</p>
 <h2>Each part's share</h2>
 <div class="picture"><img src="faithfulness/parts.svg" alt="each head's and edge's share of
 what the circuit keeps"></div>
+<h2>The circuit with the heads that feed it</h2>
+<p>The same measure for a larger circuit: the twelve heads with the ten heads outside
+them that have confirmed edges into them, and every confirmed edge among all 22
+(path patching tested 83 of their 648 possible edges; the others were never tested, and
+"circuit heads", every path among the 22, is the measure that includes them).</p>
+<div class="picture"><img src="faithfulness-extended/kept.svg" alt="what the larger
+circuit and the other subgraphs keep"></div>
+<pre>{escape(extended)}</pre>
 """
 
 
@@ -267,7 +275,7 @@ def write(
         ),
         "faithfulness.html": (
             "GPT-2 Small: does the circuit suffice?",
-            faithfulness_body(edges["faithfulness"]),
+            faithfulness_body(edges["faithfulness"], edges["extended"]),
         ),
         "eli5.html": ("Explain it simply", eli5_body()),
         "glossary.html": ("Glossary", intro.render("glossary.md")),

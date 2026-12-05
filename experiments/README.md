@@ -30,6 +30,16 @@ those heads that path patching passes on the finding seeds (22, all
 confirmed on the held-out seeds), checked against the edge runs the
 same way.
 
+`circuits/gpt2-induction-extended.toml` adds the ten heads outside it
+that have confirmed edges into it (1.0, 2.2, 2.9, 3.0, 3.3, 3.7, 4.7,
+5.6, 6.6, 6.7) and every edge among all 22 heads that path patching
+passes (64, all confirmed). The outside heads pass no head
+intervention alone; each takes the level of its edges. Path patching
+tested 83 of the 648 possible edges among the 22 heads, those edge
+attribution ranked highest; the other 565 were never tested, so the
+file does not list them. A test derives its heads and edges from the
+runs.
+
 ## induction.toml
 
 Does GPT-2 Small's output need its induction heads? The clean prompt

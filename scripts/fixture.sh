@@ -61,3 +61,13 @@ for set in finding heldout; do
     "$root/scripts/faithful.sh" --experiment "$root/experiments/induction.toml" \
         --circuit experiments/circuits/gpt2-induction.toml --also "$also" --seeds "$set" --out "$out"
 done
+# fixtures/gpt2-induction-extended-faithfulness and gpt2-induction-extended-heldout-faithfulness
+# the circuit with the heads outside it that feed it, and every confirmed edge among them
+# (experiments/circuits/gpt2-induction-extended.toml), on the finding and the held-out seeds
+for set in finding heldout; do
+    out="$root/fixtures/gpt2-induction-extended-faithfulness"
+    [ "$set" = heldout ] && out="$root/fixtures/gpt2-induction-extended-heldout-faithfulness"
+    rm -rf "$out"
+    "$root/scripts/faithful.sh" --experiment "$root/experiments/induction.toml" \
+        --circuit experiments/circuits/gpt2-induction-extended.toml --seeds "$set" --out "$out"
+done

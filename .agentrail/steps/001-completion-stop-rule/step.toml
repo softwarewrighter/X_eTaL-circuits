@@ -1,6 +1,6 @@
 number = 1
 slug = "completion-stop-rule"
-status = "pending"
+status = "in-progress"
 description = """
 The stop rule and the extended circuit, test-first.
 

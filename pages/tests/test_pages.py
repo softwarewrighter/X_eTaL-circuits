@@ -242,3 +242,12 @@ def test_the_faithfulness_page_shows_the_report_and_both_grids(site):
         assert (site / "faithfulness" / f"{name}.svg").read_text() == want
     assert 'href="glossary.html#faithfulness"' in text
     assert 'href="faithfulness.html"' in (site / "index.html").read_text()
+
+
+def test_the_faithfulness_page_shows_the_extended_circuit(site):
+    text = (site / "faithfulness.html").read_text()
+    assert "The circuit with the heads that feed it" in text
+    assert "circuit (22 heads, 64 edges):" in text
+    assert 'src="faithfulness-extended/kept.svg"' in text
+    want = (ROOT / "images" / "gpt2-faithfulness-extended" / "kept.svg").read_text()
+    assert (site / "faithfulness-extended" / "kept.svg").read_text() == want

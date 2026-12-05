@@ -24,6 +24,9 @@ SRC = ROOT / "xetal" / "Faithfulness" / "src" / "Faithfulness.xtl"
 FOUND = ROOT / "fixtures" / "gpt2-induction-faithfulness"
 HELD = ROOT / "fixtures" / "gpt2-induction-heldout-faithfulness"
 CIRCUIT = ROOT / "experiments" / "circuits" / "gpt2-induction.toml"
+EXT_FOUND = ROOT / "fixtures" / "gpt2-induction-extended-faithfulness"
+EXT_HELD = ROOT / "fixtures" / "gpt2-induction-extended-heldout-faithfulness"
+EXTENDED = ROOT / "experiments" / "circuits" / "gpt2-induction-extended.toml"
 SVG = "{http://www.w3.org/2000/svg}"
 
 pytestmark = pytest.mark.skipif(
@@ -266,13 +269,18 @@ def test_lint_is_clean():
     assert r.returncode == 0 and r.stderr == "", r.stderr
 
 
-def readme_section() -> str:
+TITLE = "## How much of the behavior the circuit keeps"
+EXT_TITLE = "## The circuit with the heads that feed it"
+
+
+def readme_section(title: str = TITLE) -> str:
     text = (ROOT / "README.md").read_text()
-    return text.split("## How much of the behavior the circuit keeps", 1)[1].split("\n## ", 1)[0]
+    return text.split(title, 1)[1].split("\n## ", 1)[0]
 
 
-def test_readme_example_runs_and_matches(tmp_path):
-    sec = readme_section()
+@pytest.mark.parametrize("title", [TITLE, EXT_TITLE])
+def test_readme_example_runs_and_matches(tmp_path, title):
+    sec = readme_section(title)
     cmd = sec.split("```bash", 1)[1].split("```", 1)[0].strip().splitlines()[-1]
     assert cmd.startswith("just faithfulness ")
     shown = sec.split("```text\n", 1)[1].split("```", 1)[0]
@@ -284,3 +292,45 @@ def test_readme_example_runs_and_matches(tmp_path):
     assert r.stdout == shown, "the README's report is out of date"
     for name in ("kept.svg", "parts.svg"):
         assert (tmp_path / name).read_text() == (ROOT / out_dir / name).read_text(), name
+
+
+@pytest.fixture(scope="module")
+def ext_found():
+    return Numpy(EXT_FOUND)
+
+
+@pytest.fixture(scope="module")
+def ext_held():
+    return Numpy(EXT_HELD)
+
+
+def test_the_extended_runs_are_the_extended_circuit_files(ext_found):
+    c = tomllib.loads(EXTENDED.read_text())
+    for d in (EXT_FOUND, EXT_HELD):
+        for s in seed_dirs(d):
+            meta = tomllib.loads((s / "run.toml").read_text())
+            assert meta["circuit"] == ["experiments/circuits/gpt2-induction-extended.toml"]
+            assert meta["outside"] == [] and meta["subgraphs"] == ext_found.names
+    edges = [f"{e}.{k}" for e, k in zip(c["edges"], c["edge_inputs"], strict=True)]
+    assert ext_found.heads == c["heads"] and ext_found.edges == edges
+    assert [len(seed_dirs(d)) for d in (EXT_FOUND, EXT_HELD)] == [10, 10]
+
+
+def test_the_extended_report_and_verdicts_are_numpys(ext_found, ext_held):
+    both = f"({runs(EXT_FOUND)}, {runs(EXT_HELD)})"
+    text = out(f"fa:r_eport {both}")
+    pair = lambda a, b: f"{pct(a)} finding, {pct(b)} held-out"  # noqa: E731
+    line = lambda n: pair(ext_found.f[n], ext_held.f[n])  # noqa: E731
+    assert f"circuit (22 heads, 64 edges): {line('circuit')}\n" in text
+    assert f"circuit heads (22 heads, every path): {line('circuit heads')}\n" in text
+    assert "circuit heads +outside" not in text
+    best = pair(ext_found.randoms.max(), ext_held.randoms.max())
+    assert f"best of 20 random subgraphs (22 heads, 64 edges): {best}\n" in text
+    yn = lambda v: "yes" if v else "no"  # noqa: E731
+    for i, words in enumerate(("the circuit beats every random subgraph",
+                               "its heads beat every random head set",
+                               "faithful (keeps at least 80%)")):  # fmt: skip
+        want = f"{words}: {yn(ext_found.verdicts[i])} finding, {yn(ext_held.verdicts[i])} held-out"
+        assert want in text
+    for d, s in ((EXT_FOUND, ext_found), (EXT_HELD, ext_held)):
+        assert list(numbers(f"fa:v_erdicts {runs(d)}").astype(int)) == s.verdicts

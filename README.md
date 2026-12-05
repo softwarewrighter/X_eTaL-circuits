@@ -633,6 +633,145 @@ the circuit, so what they feed is outside it.
 
 ![Each part's share of what the circuit keeps](images/gpt2-faithfulness/parts.svg)
 
+## The circuit with the heads that feed it
+
+A larger circuit, `experiments/circuits/gpt2-induction-extended.toml`:
+the twelve heads with the ten heads outside them that have confirmed
+edges into them, and every edge among all 22 that path patching
+confirms (64). Path patching tested only 83 of the 648 possible edges
+among these heads, those edge attribution ranked highest, so the file
+lists no untested edge; the subgraph of the 22 heads with every path
+among them includes them all. The same run on the finding and the
+held-out seeds:
+
+```bash
+just faithful --experiment experiments/induction.toml --circuit experiments/circuits/gpt2-induction-extended.toml --out runs/faithful-extended
+just faithfulness fixtures/gpt2-induction-extended-faithfulness fixtures/gpt2-induction-extended-heldout-faithfulness images/gpt2-faithfulness-extended
+```
+
+```text
+faithfulness on gpt2, 10 finding and 10 held-out seeds: the logit difference each subgraph keeps, in percent of the whole model's, both above the empty model's (every head mean-ablated).
+
+model (every head): 100.0% finding, 100.0% held-out
+circuit heads (22 heads, every path): 51.9% finding, 51.8% held-out
+circuit (22 heads, 64 edges): 16.0% finding, 15.2% held-out
+best of 20 random head sets (22 heads, every path): 4.7% finding, 2.7% held-out
+best of 20 random subgraphs (22 heads, 64 edges): 2.1% finding, 1.8% held-out
+model -circuit (the other heads): 12.6% finding, 12.1% held-out
+
+the circuit beats every random subgraph: yes finding, yes held-out
+its heads beat every random head set: yes finding, yes held-out
+faithful (keeps at least 80%): no finding, no held-out
+complete (the model without it keeps at most 20%): yes finding, yes held-out
+
+minimality: each part's share of what the circuit keeps (the percent lost without it); needed when at least 5% in size.
+
+heads:
+6.9: needed, 42.0% finding, 42.6% held-out (the model without it loses 5.2% finding, 4.2% held-out)
+0.1: needed, 11.9% finding, 10.9% held-out (the model without it loses 5.6% finding, 6.3% held-out)
+9.9: needed, 10.4% finding, 10.7% held-out (the model without it loses -0.8% finding, -0.7% held-out)
+4.11: needed, 10.2% finding, 16.2% held-out (the model without it loses 10.3% finding, 12.8% held-out)
+9.6: needed, 9.2% finding, 9.4% held-out (the model without it loses -0.2% finding, -0.3% held-out)
+10.1: needed, 7.0% finding, 7.7% held-out (the model without it loses 1.0% finding, 1.1% held-out)
+1.0: needed, -6.8% finding, -6.4% held-out (the model without it loses 0.4% finding, 0.4% held-out)
+3.3: needed on the finding seeds only, -5.3% finding, -3.3% held-out (the model without it loses 0.9% finding, 0.9% held-out)
+7.10: needed, 5.1% finding, 6.3% held-out (the model without it loses -1.2% finding, -1.7% held-out)
+7.6: needed on the held-out seeds only, 5.0% finding, 5.3% held-out (the model without it loses 9.1% finding, 8.3% held-out)
+7.2: not needed, 4.6% finding, 3.9% held-out (the model without it loses 1.6% finding, 2.1% held-out)
+5.6: not needed, -3.9% finding, -0.5% held-out (the model without it loses -0.1% finding, -0.3% held-out)
+5.1: needed on the held-out seeds only, 3.7% finding, 5.5% held-out (the model without it loses 22.8% finding, 21.3% held-out)
+2.9: not needed, -3.2% finding, 1.5% held-out (the model without it loses 0.9% finding, -0.3% held-out)
+6.6: not needed, -2.7% finding, -1.5% held-out (the model without it loses -5.2% finding, -4.6% held-out)
+3.0: not needed, -2.6% finding, -3.2% held-out (the model without it loses 2.1% finding, 0.7% held-out)
+2.2: not needed, -2.3% finding, -1.4% held-out (the model without it loses -0.1% finding, 0.1% held-out)
+3.7: needed on the held-out seeds only, 1.6% finding, 6.7% held-out (the model without it loses 1.7% finding, 1.7% held-out)
+6.7: not needed, -1.6% finding, -1.4% held-out (the model without it loses 4.3% finding, 3.9% held-out)
+4.7: not needed, 0.9% finding, 2.3% held-out (the model without it loses -1.0% finding, -1.1% held-out)
+8.5: not needed, -0.6% finding, -1.1% held-out (the model without it loses 8.8% finding, 7.3% held-out)
+5.5: not needed, 0.6% finding, 1.7% held-out (the model without it loses 5.7% finding, 5.0% held-out)
+
+edges:
+4.11 6.9.k: needed, 26.6% finding, 28.1% held-out
+3.7 6.9.k: needed, 14.2% finding, 14.1% held-out
+2.2 6.9.k: needed, 12.9% finding, 13.9% held-out
+5.6 6.9.k: needed, 10.7% finding, 13.8% held-out
+3.3 6.9.k: needed, 8.4% finding, 7.6% held-out
+1.0 6.9.k: needed, 7.8% finding, 7.2% held-out
+2.9 6.9.k: needed, 7.5% finding, 8.1% held-out
+0.1 6.9.q: needed, 6.6% finding, 5.6% held-out
+5.5 6.9.q: needed, -6.6% finding, -5.1% held-out
+3.0 6.9.q: not needed, 4.9% finding, 4.4% held-out
+6.9 9.9.q: not needed, 4.7% finding, 4.9% held-out
+5.5 9.9.q: not needed, 4.7% finding, 4.5% held-out
+6.9 9.6.q: needed on the held-out seeds only, 4.5% finding, 5.1% held-out
+4.11 7.2.k: not needed, 3.4% finding, 3.2% held-out
+6.9 10.1.q: not needed, 3.4% finding, 3.6% held-out
+4.11 7.10.k: not needed, 3.3% finding, 4.2% held-out
+5.5 9.6.q: not needed, 3.3% finding, 3.6% held-out
+4.11 5.1.k: not needed, 3.0% finding, 4.8% held-out
+3.7 5.1.k: not needed, 2.1% finding, 2.7% held-out
+3.7 7.2.k: not needed, 2.1% finding, 2.1% held-out
+3.7 7.10.k: not needed, 2.1% finding, 2.4% held-out
+2.2 7.10.k: not needed, 2.1% finding, 2.4% held-out
+4.11 5.5.k: not needed, -2.0% finding, -0.6% held-out
+2.2 5.1.k: not needed, 2.0% finding, 3.2% held-out
+5.1 6.9.q: not needed, -1.9% finding, -1.4% held-out
+6.9 7.6.q: not needed, 1.8% finding, 2.4% held-out
+3.0 5.5.q: not needed, -1.8% finding, -1.5% held-out
+5.5 7.6.q: not needed, 1.8% finding, 1.6% held-out
+6.7 7.2.q: not needed, -1.8% finding, -1.1% held-out
+4.7 6.9.k: not needed, 1.7% finding, 1.7% held-out
+3.0 9.9.q: not needed, 1.6% finding, 1.1% held-out
+5.5 10.1.q: not needed, 1.5% finding, 1.6% held-out
+3.0 7.10.q: not needed, 1.5% finding, 1.8% held-out
+6.7 7.10.q: not needed, -1.4% finding, -1.7% held-out
+1.0 5.1.k: not needed, 1.3% finding, 2.1% held-out
+5.1 9.6.q: not needed, 1.3% finding, 1.1% held-out
+2.9 5.1.k: not needed, 1.2% finding, 1.8% held-out
+5.6 7.10.k: not needed, 1.1% finding, 1.9% held-out
+5.1 9.9.q: not needed, 1.1% finding, 0.7% held-out
+3.0 7.2.q: not needed, 1.1% finding, 0.9% held-out
+3.3 5.1.k: not needed, 1.1% finding, 2.2% held-out
+4.11 5.1.q: not needed, 1.1% finding, 0.7% held-out
+3.7 5.5.k: not needed, -1.0% finding, -0.1% held-out
+5.6 7.2.k: not needed, 0.9% finding, 0.9% held-out
+3.0 5.1.q: not needed, 0.8% finding, 1.1% held-out
+3.3 5.5.k: not needed, -0.8% finding, -0.7% held-out
+6.6 9.9.q: not needed, 0.8% finding, 0.7% held-out
+5.1 10.1.q: not needed, 0.7% finding, 0.7% held-out
+5.1 7.6.q: not needed, 0.7% finding, 0.3% held-out
+6.6 7.2.q: not needed, 0.7% finding, 0.4% held-out
+6.6 9.6.q: not needed, 0.6% finding, 0.4% held-out
+2.2 5.5.k: not needed, -0.6% finding, -0.2% held-out
+2.9 5.5.k: not needed, -0.5% finding, -0.4% held-out
+6.6 7.6.q: not needed, -0.5% finding, -0.3% held-out
+1.0 5.5.k: not needed, -0.5% finding, 0.5% held-out
+5.1 7.10.q: not needed, 0.5% finding, 0.4% held-out
+4.7 7.10.k: not needed, 0.4% finding, 0.4% held-out
+5.5 6.6.q: not needed, -0.4% finding, -0.1% held-out
+4.7 7.2.k: not needed, 0.3% finding, 0.2% held-out
+6.6 10.1.q: not needed, 0.2% finding, 0.2% held-out
+5.1 6.6.q: not needed, -0.2% finding, 0.2% held-out
+4.7 5.5.k: not needed, 0.2% finding, 0.6% held-out
+4.7 5.1.k: not needed, -0.2% finding, 0.0% held-out
+6.6 7.10.q: not needed, 0.1% finding, 0.2% held-out
+```
+
+![What the larger circuit keeps](images/gpt2-faithfulness-extended/kept.svg)
+
+With its 22 heads and 64 edges the circuit keeps 16% (15% held-out),
+little more than the twelve heads' 13%, though random subgraphs of
+its size keep at most 2%. The 22 heads with every path among them keep
+52% on both seed sets, and the model without them keeps 12%, so the
+larger circuit is complete but not faithful. Its confirmed edges keep
+under a third of what its heads keep with every path: the rest runs
+along paths path patching never tested (value inputs among them, and
+the edges attribution ranked low). What even every path misses, about
+half, lies in the other 122 heads and in what the MLPs make of them.
+Inside the circuit, 6.9 carries 42% of what it keeps, and seven of the
+eight heads feeding its key are each needed through that edge (4.11,
+3.7, 2.2, 5.6, 3.3, 1.0 and 2.9; not 4.7).
+
 ## The live demo
 
 `just pages` builds the site from the committed captures into
@@ -665,7 +804,8 @@ seeds, and the model map draws each head's evidence. Edges between
 heads are path-patched against random controls and confirmed on
 held-out seeds; the circuit's edges carry that evidence on the map.
 The circuit alone is checked for faithfulness against random
-subgraphs: it beats them, but keeps only 13% of the behavior.
+subgraphs: it beats them, but keeps only 13% of the behavior; with
+the ten heads that feed it and their confirmed edges, 16%.
 [`docs/plan.md`](docs/plan.md).
 
 ## Documentation

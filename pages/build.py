@@ -89,6 +89,11 @@ def build(out: Path, heads: list[tuple[int, int]] | None = None) -> None:
         "faithfulness.sh", str(fx / "gpt2-induction-faithfulness"),
         str(fx / "gpt2-induction-heldout-faithfulness"), str(out / "faithfulness"),
     )  # fmt: skip
+    edges["extended"] = script(
+        "faithfulness.sh", str(fx / "gpt2-induction-extended-faithfulness"),
+        str(fx / "gpt2-induction-extended-heldout-faithfulness"),
+        str(out / "faithfulness-extended"),
+    )  # fmt: skip
     meta = tomllib.loads((CAPTURE / "capture.toml").read_text())
     circuit = tomllib.loads(CIRCUIT.read_text())
     html.write(out, meta, circuit, heads, report, effects, edges)

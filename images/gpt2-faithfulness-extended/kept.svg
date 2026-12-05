@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="625" height="256" viewBox="0 0 625 256" role="img">
+<rect width="625" height="256" fill="#ffffff"/>
+<text x="8" y="18" font-family="monospace" fill="#1f2937" font-size="13" xml:space="preserve">gpt2: the logit difference each subgraph keeps</text>
+<text x="8" y="36" font-family="monospace" fill="#1f2937" font-size="11" xml:space="preserve">percent of the model's, both above every head mean-ablated; finding and held-out seeds.</text>
+<g class="rows">
+<text x="146" y="112" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="end" dominant-baseline="central" xml:space="preserve">model</text>
+<text x="146" y="136" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="end" dominant-baseline="central" xml:space="preserve">circuit heads</text>
+<text x="146" y="160" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="end" dominant-baseline="central" xml:space="preserve">circuit</text>
+<text x="146" y="184" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="end" dominant-baseline="central" xml:space="preserve">model -circuit</text>
+<text x="146" y="208" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="end" dominant-baseline="central" xml:space="preserve">best random head set</text>
+<text x="146" y="232" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="end" dominant-baseline="central" xml:space="preserve">best random subgraph</text>
+</g>
+<g class="cols">
+<text x="0" y="0" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="start" dominant-baseline="central" transform="translate(164 94) rotate(-90)" xml:space="preserve">finding</text>
+<text x="0" y="0" font-family="monospace" fill="#1f2937" font-size="11" text-anchor="start" dominant-baseline="central" transform="translate(188 94) rotate(-90)" xml:space="preserve">held-out</text>
+</g>
+<g class="cells" transform="translate(152 100)">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="144" viewBox="0 0 48 144" role="img">
+<rect width="48" height="144" fill="#f8fafc"/>
+<rect x="0" y="0" width="24" height="24" fill="#b2182b"/>
+<text x="12" y="12" font-family="monospace" font-size="11" fill="#f8fafc" text-anchor="middle" dominant-baseline="central">100</text>
+<rect x="24" y="0" width="24" height="24" fill="#b2182b"/>
+<text x="36" y="12" font-family="monospace" font-size="11" fill="#f8fafc" text-anchor="middle" dominant-baseline="central">100</text>
+<rect x="0" y="24" width="24" height="24" fill="#d3838d"/>
+<text x="12" y="36" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">52</text>
+<rect x="24" y="24" width="24" height="24" fill="#d3838d"/>
+<text x="36" y="36" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">52</text>
+<rect x="0" y="48" width="24" height="24" fill="#ecd3d6"/>
+<text x="12" y="60" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">16</text>
+<rect x="24" y="48" width="24" height="24" fill="#edd6d8"/>
+<text x="36" y="60" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">15</text>
+<rect x="0" y="72" width="24" height="24" fill="#eedadc"/>
+<text x="12" y="84" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">13</text>
+<rect x="24" y="72" width="24" height="24" fill="#efdcdf"/>
+<text x="36" y="84" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">12</text>
+<rect x="0" y="96" width="24" height="24" fill="#f4eced"/>
+<text x="12" y="108" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">5</text>
+<rect x="24" y="96" width="24" height="24" fill="#f5f0f1"/>
+<text x="36" y="108" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">3</text>
+<rect x="0" y="120" width="24" height="24" fill="#f6f3f3"/>
+<text x="12" y="132" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">2</text>
+<rect x="24" y="120" width="24" height="24" fill="#f6f3f3"/>
+<text x="36" y="132" font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle" dominant-baseline="central">2</text>
+<path d="M0 0H48M0 24H48M0 48H48M0 72H48M0 96H48M0 120H48M0 144H48M0 0V144M24 0V144M48 0V144" stroke="#cbd5e1" stroke-width="1" fill="none"/>
+</svg>
+</g>
+</svg>

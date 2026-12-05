@@ -266,6 +266,18 @@ its own worktree; its decisions are numbered D26-D39.
 | 4 | minimal-search | greedy search for the smallest subgraph that keeps 80%, under the stop rule, against random subgraphs of its size, on held-out seeds |
 | 5 | completion-view | the map and graph draw MLP nodes and the completed circuit; README, pages, screenshot; closes the saga |
 
+Progress: completion-stop-rule (D26, fixed before the runs: 80% on
+finding and held-out seeds and above every random subgraph of the same
+size, at most 32 nodes, a staged search that stops at the first compact
+subgraph reaching 80% on the finding seeds; held-out seeds judge only
+its end). Stage 1: experiments/circuits/gpt2-induction-extended.toml,
+22 heads and 64 edges, all confirmed; 83 of the 648 possible edges
+among the 22 heads were path-patched, the other 565 never. It keeps
+16% / 15% held-out (random subgraphs of its size at most 2.1% / 1.8%);
+its heads with every path 52% / 52%; the model without it 13% / 12%:
+complete, not faithful. 6.9 carries 42% of it, with seven key edges
+into 6.9 needed. Short of 80%, so stage 2 (MLPs as nodes) follows.
+
 ## Saga 4 -- icl-behavior
 
 Goal: behavioral replication of the paper's few-shot classification

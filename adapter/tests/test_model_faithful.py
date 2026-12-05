@@ -81,3 +81,17 @@ def test_same_seed_same_numbers_and_the_circuit_keeps_more_than_nothing(f):
     assert a == b
     assert a > f.ld(subgraph.Subgraph(frozenset(), None))
     assert np.isfinite(a)
+
+
+def test_the_extended_circuits_committed_run_is_reproduced(f):
+    import tomllib
+
+    from circuits_adapter import xta
+
+    path = ROOT / "experiments" / "circuits" / "gpt2-induction-extended.toml"
+    run = ROOT / "fixtures" / "gpt2-induction-extended-faithfulness" / "seed-0"
+    names = tomllib.loads((run / "run.toml").read_text())["subgraphs"]
+    lds = xta.read(run / "subgraph_ld.xta")
+    c = subgraph.circuit(path, 12, 12)
+    for name, g in (("circuit", c), ("circuit heads", subgraph.Subgraph(c.heads, None))):
+        assert f.ld(g) == pytest.approx(float(lds[names.index(name)]), abs=1e-5), name
