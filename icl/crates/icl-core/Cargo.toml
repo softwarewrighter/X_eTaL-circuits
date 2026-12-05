@@ -1,0 +1,12 @@
+[package]
+name = "icl-core"
+description = "The run record of an in-context-learning run and its types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

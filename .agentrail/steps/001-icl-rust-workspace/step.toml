@@ -1,6 +1,6 @@
 number = 1
 slug = "icl-rust-workspace"
-status = "pending"
+status = "in-progress"
 description = """
 The icl/ Rust workspace, test-first.
 

@@ -11,7 +11,7 @@ setup *ARGS:
 adapter-test:
     scripts/adapter-test.sh
 
-# Every repository check: adapter lint + tests, markdown
+# Every repository check: adapter lint + tests, X_eTaL libraries, icl tests and warnings, markdown, CHANGES.md
 check:
     scripts/check.sh
 
@@ -114,6 +114,20 @@ faithful *ARGS:
 # How much of the behavior the circuit alone keeps (X_eTaL): just faithfulness FINDING_DIR HELDOUT_DIR [OUT_DIR]
 faithfulness *ARGS:
     scripts/faithfulness.sh {{ARGS}}
+
+# The icl/ Rust workspace: rustfmt check and tests (ICL_LIVE_TESTS=1 adds a test against a local server)
+icl-test:
+    scripts/icl-test.sh
+
+# Send a prompt to a local model and keep its run record: just icl-send --model M --prompt TEXT [--top-logprobs K] [--out runs/x.jsonl]
+[positional-arguments]
+icl-send *ARGS:
+    scripts/icl.sh send "$@"
+
+# Show the run records in a JSONL file, one line each: just icl-show runs/x.jsonl
+[positional-arguments]
+icl-show FILE:
+    scripts/icl.sh show "$1"
 
 # CHANGES.md in the common form (the checker checks itself first)
 check-changes:

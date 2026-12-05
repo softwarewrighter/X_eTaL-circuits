@@ -406,6 +406,8 @@ Docs to read before working:
 adapter/       Python (uv) package circuits_adapter: model runs, captures, interventions
   src/circuits_adapter/
   tests/       pytest; tests that need a model are marked `model`
+icl/          Rust workspace for few-shot behavior through a local API (crates/icl-core,
+               icl-provider, icl-cli; the icl command); tests in each crate
 xetal/         X_eTaL libraries for the analysis: xetal/<Name>/src/<Name>.xtl, tests beside
 experiments/   declarative experiment specifications
 scripts/       the scripts the justfile recipes call
@@ -424,7 +426,7 @@ work/xetal-ml/ X_eTaL-ML cloned at XETAL_ML_COMMIT (gitignored; its libraries vi
 just setup              # adapter/.venv via uv, adapter + dev tools
 just setup --model      # also torch + TransformerLens (large download)
 just adapter-test       # ruff format --check, ruff check, pytest -m "not model"
-just check              # everything: adapter, then ASCII-only markdown
+just check              # everything: adapter, X_eTaL libraries, icl tests and warnings, markdown, CHANGES.md
 just xetal              # X_eTaL at XETAL_COMMIT: work/xetal, bin/xetal
 scripts/xt eval -e EXPR # bin/xetal with xetal/*/src and X_eTaL-ML's libraries on XETAL_PATH
 just xetal-test         # the X_eTaL libraries' tests (pytest driving scripts/xt)
@@ -448,6 +450,11 @@ just confirm PREFIX HELDOUT_PREFIX [OUT_DIR]   # tested heads checked on held-ou
 just pages [OUT_DIR]    # the static site (work/site); CI deploys it (.github/workflows/pages.yml)
 just screenshot         # retake images/demo.png (headless Chrome)
 ADAPTER_MODEL_TESTS=1 just adapter-test   # include tests that load a model
+just icl-test           # icl/: rustfmt check and tests (no network)
+ICL_LIVE_TESTS=1 just icl-test   # also against a local Ollama (ICL_BASE_URL, ICL_MODEL)
+just icl-send --model M --prompt T [--top-logprobs K] [--out runs/x.jsonl]   # one run record
+just icl-show FILE.jsonl  # the records, one line each
+just warnings [DIRS]    # no build or clippy warning in any Cargo workspace (icl/)
 ```
 
 ## Python

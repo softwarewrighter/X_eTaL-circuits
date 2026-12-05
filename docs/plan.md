@@ -266,7 +266,7 @@ its own worktree; its decisions are numbered D26-D39.
 | 4 | minimal-search | greedy search for the smallest subgraph that keeps 80%, under the stop rule, against random subgraphs of its size, on held-out seeds |
 | 5 | completion-view | the map and graph draw MLP nodes and the completed circuit; README, pages, screenshot; closes the saga |
 
-## Saga 4 -- icl-behavior
+## Saga 4 -- icl-behavior  [ACTIVE, lane `icl`]
 
 Goal: behavioral replication of the paper's few-shot classification
 experiments through an OpenAI-compatible local API (Ollama,
@@ -294,6 +294,17 @@ compiler or clippy warnings, ever (CLAUDE.md).
 | 6 | statistics | paired bootstrap confidence intervals per condition, decided in design.md before the runs they judge |
 | 7 | icl-report | JSONL/CSV export read and drawn in X_eTaL (a library in xetal/); README and live pages |
 | 8 | compare-models | Qwen, SmolLM and the local models, base against instruction-tuned; closes the saga |
+
+Progress: rust-workspace (D40-D43: `icl/` with icl-core, icl-provider
+and icl-cli; the run record `icl-run-record-1` as JSONL, refused
+without its metadata; Ollama 0.40.19 gives log-probabilities with
+top-k alternatives on the chat endpoint only, its completions endpoint
+applies the chat template and gives none; text is deterministic at
+temperature 0 with a seed, log-probabilities move by up to 0.05
+between a cold and a warm prompt cache; llama-server does not start
+here, a Homebrew library is missing). Open for the margins step: raw
+few-shot prompts with log-probabilities need Ollama's native API or
+a working llama-server, and runs must control the prompt cache.
 
 
 ## Saga 5 -- icl-mechanistic

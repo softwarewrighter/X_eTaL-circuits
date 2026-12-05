@@ -633,6 +633,39 @@ the circuit, so what they feed is outside it.
 
 ![Each part's share of what the circuit keeps](images/gpt2-faithfulness/parts.svg)
 
+## Few-shot behavior through a local API
+
+The paper's few-shot classification experiments can be repeated on
+behavior alone, through a model server's OpenAI-compatible API, with
+no model internals. The `icl/` Rust workspace sends a prompt to a
+local model (Ollama, `http://localhost:11434` by default) and keeps
+each exchange as a run record, one JSON object per line: the model
+(name, content digest, quantization, parameters, the context window
+it was loaded with), the backend (name, version, URL, endpoint), the
+sampling settings (temperature 0 and a seed by default), the prompt,
+the exact request and response bodies, and the parsed reply with each
+generated token's log-probability and its top alternatives. A record
+missing any of that is refused. Chat prompts have user and assistant
+turns only, never a system prompt.
+
+```bash
+just icl-send --model qwen3:0.6b --prompt "$(printf 'great movie: positive\nawful film: negative\nloved it:')" \
+  --top-logprobs 3 --reasoning-effort none --max-tokens 2 --seed 7 --out runs/icl/try.jsonl
+just icl-show runs/icl/try.jsonl   # model, seed, text, first token's alternatives
+just icl-test                      # rustfmt check and tests, no network
+ICL_LIVE_TESTS=1 just icl-test     # also against the local server (ICL_BASE_URL, ICL_MODEL)
+```
+
+Flags of `icl-send`: `--endpoint chat|completions` (default chat),
+`--prompt-file F` instead of `--prompt`, `--base-url URL`,
+`--max-tokens N` (default 8), `--seed N` (default 0), `--top-logprobs
+K`, `--reasoning-effort E` (`none` turns a thinking model's reasoning
+off). Without `--out` the record is printed. What Ollama returns is in
+[`docs/design.md`](docs/design.md) (D42, D43): log-probabilities come
+only from the chat endpoint, and they can move slightly between a
+cold and a warm prompt cache, so each record keeps the cached token
+count.
+
 ## The live demo
 
 `just pages` builds the site from the committed captures into
@@ -666,6 +699,9 @@ heads are path-patched against random controls and confirmed on
 held-out seeds; the circuit's edges carry that evidence on the map.
 The circuit alone is checked for faithfulness against random
 subgraphs: it beats them, but keeps only 13% of the behavior.
+The few-shot behavior work sends prompts to a local model through
+its OpenAI-compatible API and keeps every exchange as a run record
+(`icl/`, `just icl-send`).
 [`docs/plan.md`](docs/plan.md).
 
 ## Documentation
@@ -692,7 +728,7 @@ and rules.
 ```bash
 just setup                # adapter/.venv (uv), the adapter and its dev tools
 just setup --model        # also torch and TransformerLens
-just check                # adapter lint and tests, markdown checks
+just check                # adapter, X_eTaL libraries, icl tests and warnings, markdown
 agentrail status          # current saga state
 agentrail next            # the current step and its context
 ```

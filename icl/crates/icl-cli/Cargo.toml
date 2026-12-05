@@ -1,0 +1,15 @@
+[package]
+name = "icl-cli"
+description = "The icl command: send a prompt to a local model and keep its run record"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "icl"
+path = "src/main.rs"
+
+[dependencies]
+icl-core.workspace = true
+icl-provider.workspace = true

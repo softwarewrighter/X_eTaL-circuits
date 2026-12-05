@@ -1,0 +1,20 @@
+# The in-context-learning workbench: behavioral runs against a local
+# model through an OpenAI-compatible API. Rust is pinned by the
+# repository's rust-toolchain.toml.
+[workspace]
+resolver = "3"
+members = ["crates/icl-core", "crates/icl-provider", "crates/icl-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+icl-core = { path = "crates/icl-core" }
+icl-provider = { path = "crates/icl-provider" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+thiserror = "2"
+ureq = { version = "3", default-features = false }

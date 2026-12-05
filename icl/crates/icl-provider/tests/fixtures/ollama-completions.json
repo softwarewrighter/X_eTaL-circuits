@@ -1,0 +1,1 @@
+{"id":"cmpl-612","object":"text_completion","created":1796491174,"model":"llama3.2:3b","system_fingerprint":"fp_ollama","choices":[{"text":"...lo","index":0,"finish_reason":"length"}],"usage":{"prompt_tokens":40,"prompt_tokens_details":{"cached_tokens":39},"completion_tokens":2,"total_tokens":42}}
