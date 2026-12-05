@@ -14,6 +14,11 @@ milestone release, `chore` agentrail bookkeeping (step complete, saga
 archive), `vendor` a move of a pinned commit (XETAL_COMMIT,
 XETAL_ML_COMMIT).
 
+## 2026-12-04
+
+- 18:10 `chore` archive Saga 3 (circuit-discovery), done; Saga 3b and Saga 4 start as parallel lanes
+- 18:09 `plan` Saga 3b (circuit-completion, lane `completion`, D26-D39) and Saga 4 (icl-behavior, lane `icl`, D40-D59) planned step by step in docs/plan.md, to run in parallel on their own branches and worktrees; design.md reserves each lane's decision numbers
+
 ## 2026-12-02
 
 - 18:55 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes (the repository has no Cargo workspace of its own; the pin applies to the X_eTaL clone it builds under work/).

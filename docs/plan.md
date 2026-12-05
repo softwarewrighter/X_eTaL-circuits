@@ -250,15 +250,21 @@ learned for later sagas:
 - MLPs are not nodes yet; they are always kept, so the 13% is an
   upper bound for heads alone, not a measure of the MLPs' role.
 
-## Saga 3b -- circuit-completion (draft, after Saga 3)
+## Saga 3b -- circuit-completion  [ACTIVE, lane `completion`]
 
 Goal: close the faithfulness gap the Saga 3 outcome leaves, on the same
-experiment and seeds. Add the ten outside heads with confirmed edges
-into the circuit and test their own edges. Make MLPs senders and nodes.
-Search for the smallest subgraph that keeps 80% (greedy addition by
-edge share, checked against random subgraphs and on held-out seeds).
-Draw what changes with `just graph`. To be decided with the user
-against starting Saga 4.
+experiment and seeds: find a subgraph of GPT-2 Small that keeps at
+least 80% of the induction behavior, or show there is no compact one.
+Runs in parallel with Saga 4, on branch `feat/circuit-completion` in
+its own worktree; its decisions are numbered D26-D39.
+
+| # | Step slug | Delivers |
+| - | --------- | -------- |
+| 1 | completion-stop-rule | the stopping rule and search plan fixed in design.md before any new run; the circuit extended by the ten outside heads with confirmed edges into it (a second circuit file, checked against the edge runs) and its faithfulness on finding and held-out seeds |
+| 2 | mlp-nodes | MLPs as senders in path patching and attribution, and as removable nodes in faithfulness (adapter, test-first, checked against mean ablation) |
+| 3 | mlp-edges | MLP edges ranked, path-patched with controls, confirmed on held-out seeds; faithfulness with MLPs as nodes |
+| 4 | minimal-search | greedy search for the smallest subgraph that keeps 80%, under the stop rule, against random subgraphs of its size, on held-out seeds |
+| 5 | completion-view | the map and graph draw MLP nodes and the completed circuit; README, pages, screenshot; closes the saga |
 
 ## Saga 4 -- icl-behavior
 
@@ -272,12 +278,23 @@ seeds and balanced labels. Measure accuracy, reversal consistency
 and log-probability margins where available, with paired bootstrap
 confidence intervals.
 
-Steps (draft): rust-workspace (`icl-core`, `icl-provider`,
-`icl-batteries`, `icl-eval`, `icl-cli`, `icl-report`), six-shot-baseline
-against one model, label-reversal, conditions-sweep, margins,
-statistics, report (JSONL/CSV export, analyzed and plotted in
-X_eTaL), compare models (Qwen, SmolLM and the local coding models;
-base against instruction-tuned).
+Runs in parallel with Saga 3b, on branch `feat/icl-behavior` in its
+own worktree; its decisions are numbered D40-D59. The Rust workspace
+lives in `icl/` (crates `icl-core`, `icl-provider`, `icl-batteries`,
+`icl-eval`, `icl-cli`, `icl-report`, added as they are needed); no
+compiler or clippy warnings, ever (CLAUDE.md).
+
+| # | Step slug | Delivers |
+| - | --------- | -------- |
+| 1 | rust-workspace | `icl/` workspace, the run record (model, revision or digest, quantization, backend, seed, sampling, exact prompt), the provider for an OpenAI-compatible local API with a fake for tests, `just icl-*` recipes, test-first |
+| 2 | six-shot-baseline | the task battery (classes, labels, demonstrations, held-out queries, balanced), six-shot accuracy against one local model, determinism tested |
+| 3 | label-reversal | reversed labels on the same queries; reversal consistency; the twin prompts' tokenization checked where the backend exposes it |
+| 4 | margins | log-probability margins where the backend gives logprobs (Ollama, llama-server), never generated-text confidence |
+| 5 | conditions-sweep | demonstration counts 0/1/2/4/6/12, recency and order, unique labels, unfamiliar labels, 3-6 classes |
+| 6 | statistics | paired bootstrap confidence intervals per condition, decided in design.md before the runs they judge |
+| 7 | icl-report | JSONL/CSV export read and drawn in X_eTaL (a library in xetal/); README and live pages |
+| 8 | compare-models | Qwen, SmolLM and the local models, base against instruction-tuned; closes the saga |
+
 
 ## Saga 5 -- icl-mechanistic
 

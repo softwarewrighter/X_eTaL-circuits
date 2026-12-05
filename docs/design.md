@@ -66,6 +66,10 @@ Both readers check this.
 
 ## Decisions register
 
+Two lanes run in parallel, each numbering its decisions from its own
+range so their merges do not collide: D26-D39 the circuit-completion
+lane (Saga 3b), D40-D59 the icl-behavior lane (Saga 4).
+
 | #  | Decision | Reason |
 | -- | -------- | ------ |
 | D1 | X_eTaL reads model tensors through a native extension in X_eTaL-extensions. It is built like the `image` extension: a Rust shared library (ABI V1) behind a typed facade written with `lib/Ffi.xtlm`. Run with `xetal-x`. Its functions: `r_ead : text -> floats` (the whole array, any rank), `a_t : text int -> floats` (one slice along the first axis, such as one layer), `s_hape : text -> ints` (the header only). | User's choice. Keeps binary parsing out of the language core. ABI V1 already passes dense row-major f64 arrays up to rank 9. One-layer slices keep a Qwen3-4B capture (about 830 MB as f64) workable. |
