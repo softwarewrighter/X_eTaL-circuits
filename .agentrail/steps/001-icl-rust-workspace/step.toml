@@ -1,0 +1,12 @@
+number = 1
+slug = "icl-rust-workspace"
+status = "pending"
+description = """
+The icl/ Rust workspace, test-first.
+
+- icl/ Cargo workspace (pinned toolchai..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:21:09"
+task_type = "rust"
+commits = []

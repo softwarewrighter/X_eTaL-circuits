@@ -14,6 +14,10 @@ milestone release, `chore` agentrail bookkeeping (step complete, saga
 archive), `vendor` a move of a pinned commit (XETAL_COMMIT,
 XETAL_ML_COMMIT).
 
+## 2026-12-05
+
+- 08:25 `plan` saga for the `icl` lane started on its own branch and worktree, steps from docs/plan.md
+
 ## 2026-12-04
 
 - 18:10 `chore` archive Saga 3 (circuit-discovery), done; Saga 3b and Saga 4 start as parallel lanes

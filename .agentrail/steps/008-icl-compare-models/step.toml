@@ -1,0 +1,12 @@
+number = 8
+slug = "icl-compare-models"
+status = "pending"
+description = """
+Compare models; closes the saga.
+
+- Qwen, SmolLM and the local models, base a..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:21:09"
+task_type = "rust"
+commits = []

@@ -1,0 +1,12 @@
+number = 5
+slug = "icl-conditions-sweep"
+status = "pending"
+description = """
+The conditions sweep.
+
+- Demonstration counts 0/1/2/4/6/12, recency and order..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:21:09"
+task_type = "rust"
+commits = []
