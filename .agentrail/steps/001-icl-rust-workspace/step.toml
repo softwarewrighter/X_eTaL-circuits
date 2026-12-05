@@ -1,6 +1,6 @@
 number = 1
 slug = "icl-rust-workspace"
-status = "in-progress"
+status = "completed"
 description = """
 The icl/ Rust workspace, test-first.
 
@@ -8,5 +8,6 @@ The icl/ Rust workspace, test-first.
 role = "production"
 context_files = []
 created_at = "2026-12-05T08:21:09"
+completed_at = "2026-12-05T15:14:57"
 task_type = "rust"
-commits = []
+commits = ["163d8dfdc2b623a3618381c333cb5e48911d20d6"]

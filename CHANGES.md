@@ -16,6 +16,7 @@ XETAL_ML_COMMIT).
 
 ## 2026-12-05
 
+- 15:33 `chore` complete 001-icl-rust-workspace
 - 15:14 `feat` icl/ Rust workspace (icl-core, icl-provider, icl-cli): the run record `icl-run-record-1` as JSONL (model digest, quantization, loaded context, backend and version, seed, sampling, exact request and response bodies, parsed reply with log-probabilities and cached tokens), refused without its metadata; a Provider trait with an Ollama HTTP provider over the OpenAI-compatible API and a fake for tests; `just icl-test`, `icl-send`, `icl-show`; `just check` runs the icl tests and `just warnings`; D40-D43 record what Ollama returns (log-probabilities on the chat endpoint only, the prompt cache moves them slightly)
 - 15:11 `fix` scripts/check-warnings.sh failed on macOS bash 3.2 (`skip[@]: unbound variable` under `set -u`) once a Cargo workspace exists and scripts/check-warnings.skip does not; an empty skip list now expands to nothing
 - 08:25 `plan` saga for the `icl` lane started on its own branch and worktree, steps from docs/plan.md
