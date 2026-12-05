@@ -16,6 +16,7 @@ XETAL_ML_COMMIT).
 
 ## 2026-12-05
 
+- 15:11 `fix` scripts/check-warnings.sh failed on macOS bash 3.2 (`skip[@]: unbound variable` under `set -u`) once a Cargo workspace exists and scripts/check-warnings.skip does not; an empty skip list now expands to nothing
 - 08:25 `plan` saga for the `icl` lane started on its own branch and worktree, steps from docs/plan.md
 
 ## 2026-12-04
