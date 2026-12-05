@@ -1,0 +1,12 @@
+number = 1
+slug = "completion-stop-rule"
+status = "pending"
+description = """
+The stop rule and the extended circuit, test-first.
+
+- Before any new run, fi..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:06:31"
+task_type = "xetal"
+commits = []

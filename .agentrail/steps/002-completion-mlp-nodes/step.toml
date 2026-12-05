@@ -1,0 +1,12 @@
+number = 2
+slug = "completion-mlp-nodes"
+status = "pending"
+description = """
+MLPs as graph nodes in the adapter, test-first.
+
+- MLPs as senders in path pa..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:06:31"
+task_type = "xetal"
+commits = []

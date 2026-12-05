@@ -1,0 +1,12 @@
+number = 3
+slug = "completion-mlp-edges"
+status = "pending"
+description = """
+MLP edges and faithfulness with MLPs, test-first.
+
+- Rank MLP edges by attrib..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:06:31"
+task_type = "xetal"
+commits = []

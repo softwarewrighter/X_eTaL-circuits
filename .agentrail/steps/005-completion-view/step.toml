@@ -1,0 +1,12 @@
+number = 5
+slug = "completion-view"
+status = "pending"
+description = """
+The completed circuit drawn; closes the saga.
+
+- Map and graph draw MLP nodes..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:06:31"
+task_type = "xetal"
+commits = []

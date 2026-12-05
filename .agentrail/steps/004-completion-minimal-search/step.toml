@@ -1,0 +1,12 @@
+number = 4
+slug = "completion-minimal-search"
+status = "pending"
+description = """
+The search for a compact faithful subgraph, test-first.
+
+- Greedy search unde..."""
+role = "production"
+context_files = []
+created_at = "2026-12-05T08:06:31"
+task_type = "xetal"
+commits = []
