@@ -16,7 +16,8 @@ XETAL_ML_COMMIT).
 
 ## 2026-12-05
 
-- 15:14 `feat` D26 fixes the completion lane's stop rule and search plan before any new run (80% on finding and held-out seeds above every random subgraph, at most 32 nodes, staged search, held-out seeds judge only its end); experiments/circuits/gpt2-induction-extended.toml, the circuit with the ten heads feeding it and all 64 confirmed edges among the 22 (83 of 648 possible edges path-patched, the other 565 never), derived from the edge runs by a test; its faithfulness fixtures on finding and held-out seeds: 16% / 15% held-out, its heads with every path 52% / 52%, the model without it 13% / 12% (complete, not faithful); README section, Faithfulness page, plan progress
+- 18:47 `chore` complete 001-completion-stop-rule (D26, the extended circuit and its faithfulness)
+- 15:33 `feat` D26 fixes the completion lane's stop rule and search plan before any new run (80% on finding and held-out seeds above every random subgraph, at most 32 nodes, staged search, held-out seeds judge only its end); experiments/circuits/gpt2-induction-extended.toml, the circuit with the ten heads feeding it and all 64 confirmed edges among the 22 (83 of 648 possible edges path-patched, the other 565 never), derived from the edge runs by a test; its faithfulness fixtures on finding and held-out seeds: 16% / 15% held-out, its heads with every path 52% / 52%, the model without it 13% / 12% (complete, not faithful); README section, Faithfulness page, plan progress
 - 08:25 `plan` saga for the `completion` lane started on its own branch and worktree, steps from docs/plan.md
 
 ## 2026-12-04

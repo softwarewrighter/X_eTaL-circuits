@@ -1,6 +1,6 @@
 number = 1
 slug = "completion-stop-rule"
-status = "in-progress"
+status = "completed"
 description = """
 The stop rule and the extended circuit, test-first.
 
@@ -8,5 +8,6 @@ The stop rule and the extended circuit, test-first.
 role = "production"
 context_files = []
 created_at = "2026-12-05T08:06:31"
+completed_at = "2026-12-05T15:33:50"
 task_type = "xetal"
-commits = []
+commits = ["39d64c4ac8fb4470dbc72ba3c4d40738edcc0893"]
